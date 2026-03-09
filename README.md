@@ -1,54 +1,67 @@
-<img width="1280" height="640" alt="Design OS" src="https://github.com/user-attachments/assets/a9c04258-7b9a-45b6-8475-3431cdf5dbe9" />
+# Design OS
 
-## The missing design process between your idea and your codebase.
+A product planning and design tool that helps you define your product vision, sketch out your data shape, design your UI, and export production-ready components for implementation.
 
-[Design OS](https://buildermethods.com/design-os) is a product planning and design tool that helps you define your product vision, sketch out your data shape, design your UI, and export production-ready components for implementation. Rather than jumping straight into code, you work through a guided process that captures what you're building and why—then hands off everything your coding agent needs to build it right.
+## Setup
 
-## The Problem
+```bash
+npm install
+```
 
-AI coding tools are incredible at building fast. But the results often miss the mark. You describe what you want, the agent builds *something*, but it's not what you envisioned. The UI looks generic. Features get half-implemented. You spend as much time fixing and redirecting as you would have spent building.
+## Development
 
-**The core issue:** we're asking coding agents to figure out what to build *and* build it simultaneously. Design decisions get made on the fly, buried in code, impossible to adjust without starting over. There's no spec. No shared understanding. No source of truth for what "done" looks like.
+```bash
+npm run dev        # Start the Vite dev server
+npm run build      # Type-check and build for production
+npm run preview    # Preview the production build
+npm run lint       # Run ESLint
+```
 
-## The Design OS Process
+## Using Design OS with Claude Code
 
-Design OS powers a guided design and architecture process. You + AI, working together through structured steps:
+Design OS is driven by slash commands in Claude Code. Run them in order for the best experience.
 
-1. **Product Planning** — Define your vision, break down your roadmap, and model your data
-2. **Design System** — Choose colors, typography, and design your application shell
-3. **Section Design** — For each feature area: specify requirements, generate sample data, and design the screens
-4. **Export** — Generate a complete handoff package for implementation
+### 1. Product Vision
 
-Each step is a conversation. The AI asks questions, you provide direction, and together you shape a product that matches your vision—before any implementation begins.
+```
+/design-os:product-vision
+```
 
----
+Define your product overview, roadmap sections, and data shape in one conversational flow. Generates `product/product-overview.md`, `product/product-roadmap.md`, and `product/data-shape/data-shape.md`.
 
-## Documentation & Installation
+Use `/design-os:product-roadmap` or `/design-os:data-shape` individually to update those files later.
 
-Docs, installation, usage, & best practices 👉 [It's all here](https://buildermethods.com/design-os)
+### 2. Design Tokens
 
----
+```
+/design-os:design-tokens
+```
 
-## Support, Training & Community
+Choose your color palette (from Tailwind) and typography (from Google Fonts). Generates `product/design-system/colors.json` and `product/design-system/typography.json`.
 
-For official support, training, and community as you use Design OS—for yourself or with your team, consider joining _Builder Methods Pro_. You'll get access to Brian Casel (the creator) for questions, a community of builders using Design OS, plus all Builder Methods workshops and training on AI-first development.
+### 3. Application Shell
 
-👉 [Join Builder Methods Pro](https://buildermethods.com/pro)
+```
+/design-os:design-shell
+```
 
----
+Design the persistent navigation and layout that wraps all sections. Generates `product/shell/spec.md` and shell components in `src/shell/components/`.
 
-## Follow updates & releases
+### 4. Section Design
 
-Read the [changelog](CHANGELOG.md)
+For each section on your roadmap, run these commands:
 
-[Subscribe to be notified of major new releases of Design OS](https://buildermethods.com/design-os)
+```
+/design-os:shape-section       # Define the spec, generate sample data + types
+/design-os:sample-data         # Update sample data and types (after initial creation)
+/design-os:design-screen       # Create screen design components
+/design-os:screenshot-design   # Capture screenshots of the designs
+```
 
----
+### 5. Export
 
-## Created by Brian Casel @ Builder Methods
+```
+/design-os:export-product
+```
 
-Created by Brian Casel, the creator of [Builder Methods](https://buildermethods.com), where Brian helps professional software developers and teams build with AI.
-
-Get Brian's free resources on building with AI:
-- [Builder Briefing newsletter](https://buildermethods.com)
-- [YouTube](https://youtube.com/@briancasel)
+Generate a complete handoff package in `product-plan/` with components, types, implementation instructions, and ready-to-use prompts for coding agents.
