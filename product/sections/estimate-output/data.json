@@ -1,0 +1,241 @@
+{
+  "_meta": {
+    "models": {
+      "estimateDocument": "The top-level document object containing metadata, flavor, and all sections of the rendered estimate output.",
+      "documentFeature": "A feature row in the estimate document, carrying both AI and human values for the internal view and a clean description for the client view.",
+      "documentRisk": "A risk entry formatted for the document — full detail for internal, simplified for client.",
+      "documentTeamRole": "A team role entry for the recommendation section.",
+      "documentComparable": "A comparable project entry shown only in the internal document.",
+      "documentAssumption": "A key assumption or exclusion listed in the client-facing document."
+    },
+    "relationships": [
+      "EstimateDocument has many DocumentFeature",
+      "EstimateDocument has many DocumentRisk",
+      "EstimateDocument has many DocumentTeamRole",
+      "EstimateDocument has many DocumentComparable",
+      "EstimateDocument has many DocumentAssumption"
+    ]
+  },
+  "estimateDocument": {
+    "id": "doc-001",
+    "estimateId": "est-001",
+    "title": "Mobile Banking App Redesign",
+    "clientName": "FinTech Co",
+    "preparedBy": "Sarah Chen",
+    "preparedDate": "2026-03-09",
+    "status": "finalized",
+    "totalHoursMin": 2040,
+    "totalHoursMax": 2860,
+    "overallConfidence": "medium",
+    "timelineEstimate": "5–7 months",
+    "executiveSummary": "This estimate covers a complete redesign of FinTech Co's mobile banking application, transitioning from legacy native iOS and Android apps to a modern cross-platform React Native codebase. The project spans 9 in-scope features including authentication with biometrics, a unified account dashboard, multiple transfer types (internal, ACH, Zelle, wire), bill pay, mobile check deposit, investment portfolio view, push notifications, transaction search, and card management. The estimate reflects both AI-generated sizing and senior engineer review, with adjustments based on Ravn's experience with similar banking applications.",
+    "confidenceCaveats": "Overall confidence is medium due to two key uncertainties: (1) Expo camera limitations for the check deposit feature may require ejecting to bare workflow, and (2) Zelle API certification timeline is an external dependency that could affect the transfers workstream. Both risks have mitigation plans in place."
+  },
+  "documentFeatures": [
+    {
+      "id": "feat-001",
+      "name": "User Authentication & Biometrics",
+      "description": "Login flow supporting email/password, Face ID, Touch ID, and PIN fallback with multi-factor authentication for sensitive operations.",
+      "aiHoursMin": 160,
+      "aiHoursMax": 240,
+      "humanHoursMin": 180,
+      "humanHoursMax": 260,
+      "confidence": "high",
+      "wasAdjusted": true,
+      "adjustmentReasoning": "Bumped up slightly — SOC 2 session management always takes longer than expected based on Heritage Bank experience."
+    },
+    {
+      "id": "feat-002",
+      "name": "Account Dashboard",
+      "description": "Unified view of all linked accounts with real-time balances, recent transactions, and spending insights.",
+      "aiHoursMin": 200,
+      "aiHoursMax": 280,
+      "humanHoursMin": 200,
+      "humanHoursMax": 280,
+      "confidence": "medium",
+      "wasAdjusted": false,
+      "adjustmentReasoning": null
+    },
+    {
+      "id": "feat-003a",
+      "name": "Internal & ACH Transfers",
+      "description": "Internal account-to-account transfers and ACH transfers with scheduling and limit management.",
+      "aiHoursMin": null,
+      "aiHoursMax": null,
+      "humanHoursMin": 140,
+      "humanHoursMax": 180,
+      "confidence": "high",
+      "wasAdjusted": true,
+      "adjustmentReasoning": "Split from 'Fund Transfers' — internal and ACH are straightforward with well-documented APIs."
+    },
+    {
+      "id": "feat-003b",
+      "name": "Zelle & Wire Transfers",
+      "description": "Zelle P2P payments via Early Warning Services API and wire transfer flows with enhanced verification.",
+      "aiHoursMin": null,
+      "aiHoursMax": null,
+      "humanHoursMin": 180,
+      "humanHoursMax": 260,
+      "confidence": "low",
+      "wasAdjusted": true,
+      "adjustmentReasoning": "Split from 'Fund Transfers' — Zelle certification is complex and unpredictable. Low confidence reflects external dependency."
+    },
+    {
+      "id": "feat-004",
+      "name": "Bill Pay",
+      "description": "Biller management, one-time and recurring payments, reminders, and payment history.",
+      "aiHoursMin": 160,
+      "aiHoursMax": 220,
+      "humanHoursMin": 160,
+      "humanHoursMax": 220,
+      "confidence": "high",
+      "wasAdjusted": false,
+      "adjustmentReasoning": null
+    },
+    {
+      "id": "feat-005",
+      "name": "Mobile Check Deposit",
+      "description": "Camera-based check capture with OCR validation, deposit limits, and regulatory-compliant hold policies.",
+      "aiHoursMin": 200,
+      "aiHoursMax": 320,
+      "humanHoursMin": 240,
+      "humanHoursMax": 360,
+      "confidence": "low",
+      "wasAdjusted": true,
+      "adjustmentReasoning": "Increased range — Mitek SDK integration on React Native has been painful in past projects. FFIEC compliance testing alone could eat 40+ hours."
+    },
+    {
+      "id": "feat-006",
+      "name": "Investment Portfolio View",
+      "description": "Read-only portfolio display with holdings, performance charts, and allocation breakdown.",
+      "aiHoursMin": 120,
+      "aiHoursMax": 180,
+      "humanHoursMin": 120,
+      "humanHoursMax": 180,
+      "confidence": "high",
+      "wasAdjusted": false,
+      "adjustmentReasoning": null
+    },
+    {
+      "id": "feat-007",
+      "name": "Push Notifications",
+      "description": "Transaction alerts, security alerts, payment reminders, and granular notification preference controls.",
+      "aiHoursMin": 120,
+      "aiHoursMax": 160,
+      "humanHoursMin": 120,
+      "humanHoursMax": 160,
+      "confidence": "high",
+      "wasAdjusted": false,
+      "adjustmentReasoning": null
+    },
+    {
+      "id": "feat-008",
+      "name": "Transaction Search & Filtering",
+      "description": "Full-text search across transaction history with date, amount, type, and category filters.",
+      "aiHoursMin": 100,
+      "aiHoursMax": 140,
+      "humanHoursMin": 100,
+      "humanHoursMax": 140,
+      "confidence": "high",
+      "wasAdjusted": false,
+      "adjustmentReasoning": null
+    },
+    {
+      "id": "feat-009",
+      "name": "Card Management",
+      "description": "Card controls including freeze/unfreeze, spending limits, lost/stolen reporting, travel notifications, and virtual card issuance.",
+      "aiHoursMin": 200,
+      "aiHoursMax": 280,
+      "humanHoursMin": 200,
+      "humanHoursMax": 280,
+      "confidence": "medium",
+      "wasAdjusted": false,
+      "adjustmentReasoning": null
+    }
+  ],
+  "documentRisks": [
+    {
+      "id": "risk-001",
+      "title": "Expo Camera Limitations",
+      "severity": "high",
+      "category": "technical",
+      "internalDescription": "Expo's managed workflow has known constraints for custom camera UIs. The check deposit feature may require ejecting to bare workflow.",
+      "clientDescription": "Camera-based features may require additional native development beyond the standard cross-platform framework, which could extend the timeline for the check deposit feature.",
+      "mitigation": "Prototype the camera capture flow in sprint 1. Plan for potential framework adjustment.",
+      "hoursImpact": 80
+    },
+    {
+      "id": "risk-002",
+      "title": "Zelle Integration Certification",
+      "severity": "high",
+      "category": "dependency",
+      "internalDescription": "Early Warning Services requires a certification process for Zelle integration that can take 8-12 weeks. This is a hard external dependency.",
+      "clientDescription": "Zelle integration requires a certification process with the payment network provider that runs in parallel with development. This timeline is outside our direct control.",
+      "mitigation": "Start certification process immediately. Build transfer UI with test data initially.",
+      "hoursImpact": 0
+    },
+    {
+      "id": "risk-003",
+      "title": "Compliance Overhead",
+      "severity": "high",
+      "category": "compliance",
+      "internalDescription": "SOC 2 compliance requires specific logging, access controls, and audit trails. Elevated from medium — compliance overhead is consistently underestimated in banking projects.",
+      "clientDescription": "SOC 2 Type II and FFIEC compliance requirements add development overhead to ensure all features meet security and audit standards.",
+      "mitigation": "Dedicate a senior engineer to compliance patterns in the first two sprints.",
+      "hoursImpact": 60
+    },
+    {
+      "id": "risk-004",
+      "title": "Spending Insights Scope",
+      "severity": "medium",
+      "category": "scope",
+      "internalDescription": "The PRD mentions 'spending insights' without defining scope. Could range from category totals to ML predictions.",
+      "clientDescription": "The scope of spending insights on the account dashboard should be defined collaboratively to balance value with development effort.",
+      "mitigation": "Define scope explicitly before development. Start with category breakdown and month-over-month comparison.",
+      "hoursImpact": 40
+    }
+  ],
+  "documentTeamRoles": [
+    { "role": "Senior React Native Engineer", "count": 2, "seniority": "senior", "rationale": "Core architecture, complex features (auth, transfers, check deposit)." },
+    { "role": "React Native Engineer", "count": 1, "seniority": "mid", "rationale": "Feature development for medium-complexity screens." },
+    { "role": "UI/UX Designer", "count": 1, "seniority": "senior", "rationale": "Design system, interaction patterns, usability testing." },
+    { "role": "QA Engineer", "count": 1, "seniority": "mid", "rationale": "Cross-platform testing, regression testing, compliance validation." },
+    { "role": "DevOps / Compliance Engineer", "count": 1, "seniority": "senior", "rationale": "CI/CD, security tooling, SOC 2 and FFIEC compliance automation." },
+    { "role": "Project Manager", "count": 1, "seniority": "senior", "rationale": "External dependencies, compliance timelines, stakeholder communication." }
+  ],
+  "documentComparables": [
+    {
+      "id": "comp-001",
+      "projectName": "NeoCredit Mobile App",
+      "similarityScore": 0.87,
+      "estimatedHours": 2100,
+      "actualHours": 2450,
+      "keyTakeaway": "Expo camera limitations caused a 3-week delay on document scanning. Should prototype early."
+    },
+    {
+      "id": "comp-002",
+      "projectName": "QuickPay Wallet Redesign",
+      "similarityScore": 0.72,
+      "estimatedHours": 1600,
+      "actualHours": 1820,
+      "keyTakeaway": "Zelle certification took 10 weeks instead of expected 6. Build transfer UI with mocks first."
+    },
+    {
+      "id": "comp-003",
+      "projectName": "Heritage Bank Digital Refresh",
+      "similarityScore": 0.68,
+      "estimatedHours": 3200,
+      "actualHours": 3800,
+      "keyTakeaway": "Compliance requirements were underestimated by 200+ hours. Native dual-platform nearly doubled effort."
+    }
+  ],
+  "documentAssumptions": [
+    { "id": "assume-001", "type": "assumption", "text": "FinTech Co's core banking API is documented and stable, with WebSocket support for real-time balance updates." },
+    { "id": "assume-002", "type": "assumption", "text": "Mitek will be used as the OCR provider for check deposit, consistent with FinTech Co's existing web app." },
+    { "id": "assume-003", "type": "assumption", "text": "The existing bill pay provider API documentation is current and accurate." },
+    { "id": "assume-004", "type": "assumption", "text": "FinTech Co will provide test accounts and sandbox environments for all third-party integrations." },
+    { "id": "assume-005", "type": "exclusion", "text": "Customer support chat (Zendesk integration) is excluded from this estimate. Client will use existing Zendesk widget." },
+    { "id": "assume-006", "type": "exclusion", "text": "Trading capabilities for the investment portfolio are not included. This is a read-only view in the initial release." },
+    { "id": "assume-007", "type": "exclusion", "text": "Multi-language / internationalization support is not included in this phase." }
+  ]
+}

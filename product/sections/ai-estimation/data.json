@@ -1,0 +1,291 @@
+{
+  "_meta": {
+    "models": {
+      "estimate": "The top-level AI-generated estimate object containing project summary, status, and aggregate hour totals.",
+      "estimateFeature": "An individual feature extracted from the PRD with AI-generated hour range, confidence, complexity, and rationale.",
+      "estimateRisk": "A potential risk identified by the AI that could affect project timeline or scope, with severity and hour impact.",
+      "estimateTeamRecommendation": "The AI's recommended team composition including roles, counts, and seniority levels.",
+      "estimateQuestion": "A clarification question surfaced by the AI about PRD ambiguities that significantly affect sizing.",
+      "estimateComparable": "A historical project the AI identified as similar, with a similarity score and comparison notes."
+    },
+    "relationships": [
+      "Estimate has many EstimateFeature",
+      "Estimate has many EstimateRisk",
+      "Estimate has one EstimateTeamRecommendation",
+      "Estimate has many EstimateQuestion",
+      "Estimate has many EstimateComparable"
+    ]
+  },
+  "estimate": {
+    "id": "est-001",
+    "title": "Mobile Banking App Redesign",
+    "clientName": "FinTech Co",
+    "status": "complete",
+    "createdAt": "2026-03-09T14:32:00Z",
+    "totalHoursMin": 1840,
+    "totalHoursMax": 2680,
+    "overallConfidence": "medium",
+    "summary": "This is a large-scale mobile banking application rebuild spanning authentication, account management, payments, check deposit, investments, notifications, search, and card management. The project involves significant third-party integrations (Plaid, Zelle, bill pay provider) and strict compliance requirements (SOC 2, FFIEC). The cross-platform React Native approach with Expo reduces per-platform effort but introduces constraints around native module access for camera-based features and biometrics.",
+    "generatedFrom": "prd-001"
+  },
+  "estimateFeatures": [
+    {
+      "id": "feat-001",
+      "name": "User Authentication & Biometrics",
+      "description": "Login flow with email/password, Face ID, Touch ID, PIN fallback, session management, device trust, and MFA for sensitive operations.",
+      "hoursMin": 160,
+      "hoursMax": 240,
+      "confidence": "high",
+      "complexity": "high",
+      "rationale": "Biometric auth with Expo requires expo-local-authentication. MFA flow adds complexity but is well-documented. SOC 2 session requirements add 20-30% overhead for secure token handling and device fingerprinting.",
+      "sortOrder": 1
+    },
+    {
+      "id": "feat-002",
+      "name": "Account Dashboard",
+      "description": "Unified view of all linked accounts with real-time balances, recent transactions, and spending insights.",
+      "hoursMin": 200,
+      "hoursMax": 280,
+      "confidence": "medium",
+      "complexity": "high",
+      "rationale": "Real-time balance updates depend on the core banking API's push capabilities — if polling is required, background sync adds complexity. Spending insights involve data aggregation and charting. The 'unified' view across account types (checking, savings, credit, investment) means multiple API integrations.",
+      "sortOrder": 2
+    },
+    {
+      "id": "feat-003",
+      "name": "Fund Transfers",
+      "description": "Internal transfers, ACH, wire transfers, Zelle P2P, recurring scheduling, and limit management.",
+      "hoursMin": 280,
+      "hoursMax": 400,
+      "confidence": "medium",
+      "complexity": "high",
+      "rationale": "Four distinct transfer types each with different flows, validation rules, and processing times. Zelle integration via Early Warning Services API is notoriously complex with strict certification requirements. Recurring transfers need a scheduling UI and edge case handling (weekends, holidays, insufficient funds).",
+      "sortOrder": 3
+    },
+    {
+      "id": "feat-004",
+      "name": "Bill Pay",
+      "description": "Biller management, one-time and recurring payments, reminders, and payment history via existing provider API.",
+      "hoursMin": 160,
+      "hoursMax": 220,
+      "confidence": "high",
+      "complexity": "medium",
+      "rationale": "Leverages an existing bill pay provider API which reduces backend complexity. Main effort is in the UI for biller search/add, payment scheduling, and history views. The provider API integration should be straightforward if documentation is current.",
+      "sortOrder": 4
+    },
+    {
+      "id": "feat-005",
+      "name": "Mobile Check Deposit",
+      "description": "Camera-based check capture with OCR, image quality validation, deposit limits, and hold policies.",
+      "hoursMin": 200,
+      "hoursMax": 320,
+      "confidence": "low",
+      "complexity": "high",
+      "rationale": "Camera integration with Expo has known limitations for custom capture UIs. OCR validation accuracy varies significantly. FFIEC compliance for remote deposit capture adds regulatory overhead. The wide range reflects uncertainty about the camera SDK and OCR provider selection.",
+      "sortOrder": 5
+    },
+    {
+      "id": "feat-006",
+      "name": "Investment Portfolio View",
+      "description": "Read-only portfolio display with holdings, performance charts, gain/loss tracking, and allocation breakdown.",
+      "hoursMin": 120,
+      "hoursMax": 180,
+      "confidence": "high",
+      "complexity": "medium",
+      "rationale": "Read-only view significantly reduces scope. Performance charts need a charting library (Victory Native or similar). The main complexity is in handling different time ranges and ensuring accurate gain/loss calculations. No trading capability keeps this manageable.",
+      "sortOrder": 6
+    },
+    {
+      "id": "feat-007",
+      "name": "Push Notifications",
+      "description": "Transaction alerts, security alerts, payment reminders, low balance warnings, and granular preference controls.",
+      "hoursMin": 120,
+      "hoursMax": 160,
+      "confidence": "high",
+      "complexity": "medium",
+      "rationale": "Expo provides expo-notifications for push handling. The main effort is in the preference management UI (granular controls per notification type) and ensuring reliable delivery across platforms. Server-side notification logic is assumed to exist.",
+      "sortOrder": 7
+    },
+    {
+      "id": "feat-008",
+      "name": "Transaction Search & Filtering",
+      "description": "Full-text search across transaction history with date, amount, type, and category filters. Progressive loading.",
+      "hoursMin": 100,
+      "hoursMax": 140,
+      "confidence": "high",
+      "complexity": "medium",
+      "rationale": "Standard search/filter pattern. The main consideration is progressive loading for large transaction histories and ensuring filters combine correctly. Full-text search depends on the API's search capabilities.",
+      "sortOrder": 8
+    },
+    {
+      "id": "feat-009",
+      "name": "Card Management",
+      "description": "View card details, freeze/unfreeze, report lost/stolen, spending limits, travel notifications, PIN view, and virtual card issuance.",
+      "hoursMin": 200,
+      "hoursMax": 280,
+      "confidence": "medium",
+      "complexity": "high",
+      "rationale": "Many discrete actions each requiring their own UI flow and API integration. Virtual card issuance is the most complex sub-feature — generating card numbers, displaying them securely, and adding to mobile wallets. PIN viewing requires additional security (re-authentication).",
+      "sortOrder": 9
+    },
+    {
+      "id": "feat-010",
+      "name": "Customer Support Chat",
+      "description": "In-app chat with support agents, chatbot for common questions, ticket history, and callback scheduling.",
+      "hoursMin": 0,
+      "hoursMax": 0,
+      "confidence": "high",
+      "complexity": "medium",
+      "rationale": "Marked as out of scope during PRD review. Hours excluded from total. If re-scoped, estimate 120-200 hours depending on Zendesk SDK integration approach.",
+      "sortOrder": 10
+    }
+  ],
+  "estimateRisks": [
+    {
+      "id": "risk-001",
+      "category": "technical",
+      "severity": "high",
+      "title": "Expo Camera Limitations for Check Deposit",
+      "description": "Expo's managed workflow has known constraints for custom camera UIs. The check deposit feature may require ejecting to bare workflow or using a third-party SDK that needs native module linking.",
+      "hoursImpact": 80,
+      "mitigation": "Prototype the camera capture flow early. Evaluate expo-camera vs. react-native-vision-camera. Budget time for potential Expo eject if needed."
+    },
+    {
+      "id": "risk-002",
+      "category": "dependency",
+      "severity": "high",
+      "title": "Zelle API Certification Timeline",
+      "description": "Early Warning Services requires a certification process for Zelle integration that can take 8-12 weeks. This is a hard external dependency that could block the transfers feature.",
+      "hoursImpact": 0,
+      "mitigation": "Start Zelle certification process immediately, in parallel with development. Build transfer UI with mock Zelle data initially."
+    },
+    {
+      "id": "risk-003",
+      "category": "scope",
+      "severity": "medium",
+      "title": "Spending Insights Scope Creep",
+      "description": "The PRD mentions 'spending insights' on the dashboard but doesn't define what insights. This could range from simple category totals to ML-powered spending predictions.",
+      "hoursImpact": 40,
+      "mitigation": "Define spending insights scope explicitly before development. Recommend starting with category breakdown and month-over-month comparison."
+    },
+    {
+      "id": "risk-004",
+      "category": "compliance",
+      "severity": "medium",
+      "title": "SOC 2 Type II Audit Requirements",
+      "description": "SOC 2 compliance requires specific logging, access controls, and audit trails that add development overhead to every feature touching sensitive data.",
+      "hoursImpact": 60,
+      "mitigation": "Establish SOC 2 compliance patterns (logging, access control) as shared utilities early. Apply consistently across all features rather than retrofitting."
+    },
+    {
+      "id": "risk-005",
+      "category": "team",
+      "severity": "low",
+      "title": "React Native Expertise Gap",
+      "description": "If the team is primarily native iOS/Android developers, React Native ramp-up could slow early sprints.",
+      "hoursImpact": 40,
+      "mitigation": "Assess team's React Native experience. Consider a 1-week intensive workshop or pairing with an experienced RN developer for the first sprint."
+    }
+  ],
+  "estimateTeamRecommendation": {
+    "id": "team-001",
+    "roles": [
+      {
+        "role": "Senior React Native Engineer",
+        "count": 2,
+        "seniority": "senior",
+        "rationale": "Core app architecture, complex features (auth, transfers, check deposit). Need two seniors to parallelize high-complexity work."
+      },
+      {
+        "role": "React Native Engineer",
+        "count": 2,
+        "seniority": "mid",
+        "rationale": "Feature development for medium-complexity screens (dashboard, portfolio, notifications, search). Work under senior guidance."
+      },
+      {
+        "role": "UI/UX Designer",
+        "count": 1,
+        "seniority": "senior",
+        "rationale": "Design system, interaction patterns, and usability testing. Banking apps require high attention to trust and clarity."
+      },
+      {
+        "role": "QA Engineer",
+        "count": 1,
+        "seniority": "mid",
+        "rationale": "Cross-platform testing (iOS + Android), regression testing, and compliance validation. Financial apps demand thorough QA."
+      },
+      {
+        "role": "Project Manager",
+        "count": 1,
+        "seniority": "senior",
+        "rationale": "Coordinate external dependencies (Zelle certification, bill pay API), manage compliance timelines, and stakeholder communication."
+      }
+    ],
+    "totalTeamSize": 7,
+    "notes": "Recommend a 6-month timeline with this team. The two senior RN engineers are critical path — reducing to one would significantly extend the timeline."
+  },
+  "estimateQuestions": [
+    {
+      "id": "q-001",
+      "question": "Does the core banking API support WebSocket connections for real-time balance updates, or is polling required?",
+      "context": "Real-time balances are listed as essential. If the API only supports REST, we'll need a polling strategy with optimistic updates, adding 20-30 hours to the dashboard feature.",
+      "answer": null,
+      "status": "unanswered"
+    },
+    {
+      "id": "q-002",
+      "question": "Is there a preferred OCR provider for the check deposit feature, or should we evaluate options?",
+      "context": "OCR provider selection affects accuracy, cost, and integration complexity. If FinTech Co has an existing relationship with a provider like Mitek or Ingo Money, we can skip evaluation.",
+      "answer": "FinTech Co currently uses Mitek for their web app. We should use the same provider for consistency.",
+      "status": "answered"
+    },
+    {
+      "id": "q-003",
+      "question": "What is the target iOS and Android version support range?",
+      "context": "Supporting older OS versions (iOS 14, Android 10) increases testing surface and may limit available APIs for biometrics and camera features. Each additional older version adds roughly 5-10% testing overhead.",
+      "answer": null,
+      "status": "unanswered"
+    }
+  ],
+  "estimateComparables": [
+    {
+      "id": "comp-001",
+      "projectName": "NeoCredit Mobile App",
+      "clientName": "NeoCredit",
+      "similarityScore": 0.87,
+      "estimatedHours": 2100,
+      "actualHours": 2450,
+      "techStack": ["React Native", "Expo", "TypeScript"],
+      "teamSize": 6,
+      "duration": "5 months",
+      "keyDifferences": "NeoCredit was credit-focused (no checking/savings). Simpler transfer flows but had a credit score tracking feature we don't have here. Similar auth and compliance requirements.",
+      "lessonsLearned": "Expo camera limitations caused a 3-week delay on document scanning. Should have prototyped earlier."
+    },
+    {
+      "id": "comp-002",
+      "projectName": "QuickPay Wallet Redesign",
+      "clientName": "QuickPay",
+      "similarityScore": 0.72,
+      "estimatedHours": 1600,
+      "actualHours": 1820,
+      "techStack": ["React Native", "Bare Workflow", "TypeScript"],
+      "teamSize": 5,
+      "duration": "4 months",
+      "keyDifferences": "Smaller scope — payments and wallet only, no investment portfolio or check deposit. Used bare workflow from the start which gave more native flexibility but slower initial setup.",
+      "lessonsLearned": "Zelle certification took 10 weeks instead of the expected 6. Build the transfer UI with mocks first."
+    },
+    {
+      "id": "comp-003",
+      "projectName": "Heritage Bank Digital Refresh",
+      "clientName": "Heritage Bank",
+      "similarityScore": 0.68,
+      "estimatedHours": 3200,
+      "actualHours": 3800,
+      "techStack": ["Swift", "Kotlin", "Native"],
+      "teamSize": 10,
+      "duration": "8 months",
+      "keyDifferences": "Native development (not cross-platform) with separate iOS and Android teams. Included trading capabilities and loan applications which are out of scope here. SOC 2 compliance added 15% overhead.",
+      "lessonsLearned": "Native dual-platform approach nearly doubled effort vs. cross-platform. Compliance requirements were underestimated by 200+ hours."
+    }
+  ]
+}
