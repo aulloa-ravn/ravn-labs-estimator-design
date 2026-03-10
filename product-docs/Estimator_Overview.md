@@ -8,7 +8,7 @@ The core thesis is **"AI proposes, human disposes, system learns"** — Claude g
 
 **Team:** 2 full-stack developers (1 backend-leaning, 1 frontend-leaning)
 **Budget:** 20,000 GB total (10,000 per developer)
-**Stack:** Vite + React / NestJS + Prisma ORM + GraphQL / PostgreSQL / Claude API / pgvector
+**Stack:** Vite + React / NestJS + Prisma ORM / PostgreSQL / Claude API / pgvector
 
 ---
 
@@ -433,18 +433,18 @@ erDiagram
 
 ## Tech Stack Summary
 
-| Layer          | Technology                                                                                     |
-| -------------- | ---------------------------------------------------------------------------------------------- |
-| Frontend       | React + TanStack Router + ShadCN + Tailwind CSS + Ravn Design System + Apollo Client (GraphQL) |
-| Backend        | NestJS (Modules, Controllers, Services) + Prisma ORM + GraphQL                                 |
-| Database       | PostgreSQL (Supabase)                                                                          |
-| Vector search  | pgvector extension                                                                             |
-| Auth           | WorkOS AuthKit (Ravn employees only)                                                           |
-| AI             | Claude API (Sonnet for speed, Opus for complex analysis)                                       |
-| Doc parsing    | pdf-parse, mammoth (DOCX), Google Docs API, Notion API                                         |
-| PDF export     | @react-pdf/renderer                                                                            |
-| Hosting        | Vercel (frontend) + Railway/Render (API/NestJS) + Supabase (DB)                                |
-| Repo structure | Monorepo: `/apps/web`, `/apps/api`, `/packages/shared`                                         |
+| Layer          | Technology                                                           |
+| -------------- | -------------------------------------------------------------------- |
+| Frontend       | React + TanStack Router + ShadCN + Tailwind CSS + Ravn Design System |
+| Backend        | NestJS (Modules, Controllers, Services) + Prisma ORM                 |
+| Database       | PostgreSQL (Supabase)                                                |
+| Vector search  | pgvector extension                                                   |
+| Auth           | WorkOS AuthKit (Ravn employees only)                                 |
+| AI             | Claude API (Sonnet for speed, Opus for complex analysis)             |
+| Doc parsing    | pdf-parse, mammoth (DOCX), Google Docs API, Notion API               |
+| PDF export     | @react-pdf/renderer                                                  |
+| Hosting        | Vercel (frontend) + Railway/Render (API/NestJS) + Supabase (DB)      |
+| Repo structure | Monorepo: `/apps/web`, `/apps/api`, `/packages/shared`               |
 
 ---
 
