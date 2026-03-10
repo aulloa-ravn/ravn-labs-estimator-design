@@ -1,0 +1,169 @@
+{
+  "_meta": {
+    "models": {
+      "EstimationRequest": "The structured output of PRD parsing — contains the project overview, extracted features, technical constraints, ambiguities, and implicit requirements that form the basis for AI estimation.",
+      "ExtractedFeature": "A discrete feature identified by Claude from the PRD content, with a name, description, and category.",
+      "TechnicalConstraint": "A technical requirement or limitation extracted from the PRD, such as specific tech stack, integrations, or compliance needs.",
+      "Ambiguity": "A question or unclear area in the PRD that could significantly affect the estimate if clarified.",
+      "ImplicitRequirement": "A requirement not explicitly stated in the PRD but likely needed based on the described features."
+    },
+    "relationships": [
+      "EstimationRequest has many ExtractedFeature",
+      "EstimationRequest has many TechnicalConstraint",
+      "EstimationRequest has many Ambiguity",
+      "EstimationRequest has many ImplicitRequirement",
+      "EstimationRequest belongs to one Estimate"
+    ]
+  },
+  "draftEstimate": {
+    "id": "est_01",
+    "title": "E-Commerce Platform Redesign",
+    "clientName": "Meridian Retail",
+    "status": "draft",
+    "prdSourceType": "paste",
+    "createdAt": "2026-03-10T09:15:00Z"
+  },
+  "prdContent": "# E-Commerce Platform Redesign\n\n## Background\nMeridian Retail is a mid-market clothing retailer with 45 physical stores and an aging e-commerce platform built on Magento 1. The current platform handles ~$12M in annual online revenue but suffers from slow page loads (4.2s average), a 73% cart abandonment rate, and no mobile app.\n\n## Goals\n- Increase online revenue by 40% within 12 months of launch\n- Reduce cart abandonment to below 50%\n- Achieve sub-2-second page loads\n- Launch a mobile-responsive experience (not a native app)\n\n## Core Requirements\n\n### Product Catalog\nMigrate the existing catalog of ~8,000 SKUs. Support product variants (size, color), product images (up to 8 per product), and rich product descriptions with embedded video. Categories should be hierarchical with up to 3 levels of nesting. Implement faceted search with filters for size, color, price range, brand, and availability.\n\n### Shopping Cart & Checkout\nPersistent cart across sessions (logged-in users). Guest checkout must be supported. Checkout flow: cart review → shipping address → shipping method → payment → confirmation. Support Stripe for credit card payments and PayPal as an alternative. Apply discount codes and gift cards at checkout. Calculate real-time shipping rates via ShipStation API.\n\n### User Accounts\nEmail/password registration and login. Social login via Google and Apple. Order history with tracking links. Saved addresses and payment methods. Wishlist functionality.\n\n### Search\nFull-text search with typo tolerance and autocomplete suggestions. Search results should include products, categories, and content pages. Integrate with Algolia for search infrastructure.\n\n### Content Management\nMarketing landing pages editable by non-technical staff. Blog/editorial content section. Homepage banner rotation with scheduling. SEO metadata management for all pages.\n\n### Admin Dashboard\nOrder management (view, update status, process refunds). Inventory management with low-stock alerts. Customer management and lookup. Sales analytics with daily/weekly/monthly views. Discount code creation and management.\n\n## Technical Requirements\n- Next.js frontend with TypeScript\n- Node.js/Express API layer\n- PostgreSQL database\n- Redis for session management and caching\n- AWS hosting (ECS + RDS + CloudFront)\n- CI/CD via GitHub Actions\n- WCAG 2.1 AA accessibility compliance\n\n## Timeline\nTarget launch: 5 months from project kickoff. Soft launch with 10% traffic, then full cutover.",
+  "parsedResult": {
+    "projectOverview": "A complete e-commerce platform redesign for Meridian Retail, replacing their legacy Magento 1 system with a modern Next.js + Node.js stack. The platform serves ~$12M in annual online revenue across ~8,000 SKUs and needs to significantly improve performance, conversion rates, and mobile experience.",
+    "features": [
+      {
+        "id": "feat_01",
+        "name": "Product Catalog & Variants",
+        "description": "Migrate and display ~8,000 SKUs with support for size/color variants, up to 8 product images, rich descriptions with embedded video, and hierarchical categories (3 levels deep).",
+        "category": "core"
+      },
+      {
+        "id": "feat_02",
+        "name": "Faceted Search & Filtering",
+        "description": "Product search with filters for size, color, price range, brand, and availability. Powered by Algolia with typo tolerance, autocomplete, and results spanning products, categories, and content pages.",
+        "category": "core"
+      },
+      {
+        "id": "feat_03",
+        "name": "Shopping Cart",
+        "description": "Persistent cart across sessions for logged-in users. Support guest cart with session-based storage. Cart should handle variant selection, quantity updates, and discount code application.",
+        "category": "core"
+      },
+      {
+        "id": "feat_04",
+        "name": "Checkout Flow",
+        "description": "Multi-step checkout: cart review → shipping address → shipping method → payment → confirmation. Stripe for credit cards, PayPal as alternative. Real-time shipping rates via ShipStation API. Gift card support.",
+        "category": "core"
+      },
+      {
+        "id": "feat_05",
+        "name": "User Accounts & Authentication",
+        "description": "Email/password registration and login with social login via Google and Apple. Profile management including saved addresses, payment methods, order history with tracking links, and wishlist.",
+        "category": "core"
+      },
+      {
+        "id": "feat_06",
+        "name": "Content Management System",
+        "description": "Marketing landing pages editable by non-technical staff. Blog/editorial section. Homepage banner rotation with scheduling. SEO metadata management across all pages.",
+        "category": "supporting"
+      },
+      {
+        "id": "feat_07",
+        "name": "Admin Dashboard — Orders & Inventory",
+        "description": "Order management (view, status updates, refunds), inventory management with low-stock alerts, and customer lookup. Core operational tools for the Meridian team.",
+        "category": "supporting"
+      },
+      {
+        "id": "feat_08",
+        "name": "Admin Dashboard — Analytics & Marketing",
+        "description": "Sales analytics with daily/weekly/monthly views. Discount code creation and management. Reporting on revenue, orders, and customer metrics.",
+        "category": "supporting"
+      },
+      {
+        "id": "feat_09",
+        "name": "Performance & Caching Layer",
+        "description": "Redis-based session management and page/data caching. CloudFront CDN for static assets. Target sub-2-second page loads across the platform.",
+        "category": "infrastructure"
+      },
+      {
+        "id": "feat_10",
+        "name": "Data Migration",
+        "description": "Migrate existing product catalog, customer accounts, order history, and content from Magento 1 to the new PostgreSQL database. Requires mapping legacy data models to new schema.",
+        "category": "infrastructure"
+      }
+    ],
+    "technicalConstraints": [
+      {
+        "id": "tc_01",
+        "description": "Next.js frontend with TypeScript — framework is specified, not flexible"
+      },
+      {
+        "id": "tc_02",
+        "description": "AWS hosting required (ECS + RDS + CloudFront) — no alternative cloud providers"
+      },
+      {
+        "id": "tc_03",
+        "description": "WCAG 2.1 AA accessibility compliance across all customer-facing pages"
+      },
+      {
+        "id": "tc_04",
+        "description": "Stripe and PayPal payment integrations — both required, not either/or"
+      },
+      {
+        "id": "tc_05",
+        "description": "Algolia for search infrastructure — third-party dependency with its own pricing model"
+      },
+      {
+        "id": "tc_06",
+        "description": "ShipStation API for real-time shipping rate calculation"
+      }
+    ],
+    "ambiguities": [
+      {
+        "id": "amb_01",
+        "question": "Does 'mobile-responsive experience' mean responsive web only, or is a PWA with offline capabilities expected?",
+        "impact": "PWA would add significant complexity for service workers, offline cart, and push notifications."
+      },
+      {
+        "id": "amb_02",
+        "question": "What is the expected traffic volume? The $12M revenue figure suggests moderate traffic, but are there seasonal spikes (Black Friday, holiday)?",
+        "impact": "High-traffic spikes could require auto-scaling infrastructure and additional load testing effort."
+      },
+      {
+        "id": "amb_03",
+        "question": "Is multi-currency or multi-language support needed? Meridian has 45 physical stores — are they all in one country?",
+        "impact": "Internationalization would significantly increase effort across catalog, checkout, and content management."
+      },
+      {
+        "id": "amb_04",
+        "question": "What level of CMS capability is expected? A full headless CMS integration (e.g., Contentful, Sanity) or a simpler built-in page builder?",
+        "impact": "Headless CMS integration adds 40-80 hours vs. a basic built-in editor."
+      },
+      {
+        "id": "amb_05",
+        "question": "Should the admin dashboard be part of the same Next.js app or a separate internal tool? Are there role-based access controls needed?",
+        "impact": "Separate admin app adds deployment complexity but cleaner separation of concerns."
+      }
+    ],
+    "implicitRequirements": [
+      {
+        "id": "imp_01",
+        "name": "Email Notifications",
+        "description": "Order confirmation, shipping updates, password reset, and account verification emails are not mentioned but essential for any e-commerce platform."
+      },
+      {
+        "id": "imp_02",
+        "name": "Error Handling & Edge Cases",
+        "description": "Payment failures, out-of-stock during checkout, address validation, and rate limiting need handling even though not specified."
+      },
+      {
+        "id": "imp_03",
+        "name": "Testing & QA",
+        "description": "No testing strategy mentioned. E-commerce platforms need comprehensive testing for payment flows, cart edge cases, and data migration validation."
+      }
+    ]
+  },
+  "processingStates": [
+    { "step": 1, "message": "Uploading document...", "progress": 10 },
+    { "step": 2, "message": "Parsing PRD content...", "progress": 30 },
+    { "step": 3, "message": "Extracting features and requirements...", "progress": 60 },
+    { "step": 4, "message": "Identifying ambiguities and risks...", "progress": 85 },
+    { "step": 5, "message": "Finalizing extraction...", "progress": 100 }
+  ]
+}

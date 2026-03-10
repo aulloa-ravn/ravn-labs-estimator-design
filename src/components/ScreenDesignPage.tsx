@@ -253,26 +253,43 @@ export function ScreenDesignFullscreen() {
           const shellInfo = loadShellInfo()
           const specNavItems = shellInfo?.spec?.navigationItems || []
 
-          // Parse navigation items from spec (format: "**Label** → Description")
-          const navigationItems = specNavItems.length > 0
-            ? specNavItems.map((item, index) => {
-                // Extract label from **Label** format
+          // Parse navigation items from spec (format: "Label → Description")
+          // Filter out CTA items (like "New Estimate") that the shell handles separately
+          const ctaKeywords = ['new ', 'create ', 'add ']
+          const parsedItems = specNavItems.length > 0
+            ? specNavItems.map((item) => {
                 const labelMatch = item.match(/\*\*([^*]+)\*\*/)
-                const label = labelMatch ? labelMatch[1] : item.split('→')[0]?.trim() || `Item ${index + 1}`
-                return {
-                  label,
-                  href: `/${label.toLowerCase().replace(/\s+/g, '-')}`,
-                  isActive: index === 0,
-                }
-              })
-            : [
-                { label: 'Dashboard', href: '/', isActive: true },
-                { label: 'Items', href: '/items' },
-                { label: 'Settings', href: '/settings' },
-              ]
+                const label = labelMatch ? labelMatch[1] : item.split('→')[0]?.trim() || ''
+                return label
+              }).filter((label) => label && !ctaKeywords.some((kw) => label.toLowerCase().startsWith(kw)))
+            : ['Dashboard', 'Items', 'Settings']
+
+          // Map labels to known icon keys when possible
+          const iconKeywords: Record<string, string> = {
+            estimate: 'estimates', estimates: 'estimates',
+            project: 'projects', projects: 'projects',
+            calibrat: 'calibration', calibration: 'calibration',
+            dashboard: 'calibration',
+          }
+          const inferIcon = (label: string) => {
+            const lower = label.toLowerCase()
+            for (const [keyword, icon] of Object.entries(iconKeywords)) {
+              if (lower.includes(keyword)) return icon
+            }
+            return undefined
+          }
+
+          const navigationItems = parsedItems.map((label, index) => ({
+            label,
+            href: `/${label.toLowerCase().replace(/\s+/g, '-')}`,
+            icon: inferIcon(label),
+            isActive: index === 0,
+          }))
 
           const defaultUser = {
-            name: 'Demo User',
+            name: 'Sarah Chen',
+            email: 'sarah@ravn.co',
+            role: 'senior_engineer',
           }
 
           // Pass props dynamically - the shell component decides what it needs

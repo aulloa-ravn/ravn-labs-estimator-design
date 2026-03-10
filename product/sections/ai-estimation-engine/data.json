@@ -1,0 +1,294 @@
+{
+  "_meta": {
+    "models": {
+      "AIEstimate": "The complete AI-generated first-pass estimate, containing all six output sections for a given estimation request.",
+      "EstimateFeature": "A feature with AI-generated sizing including complexity rating, three-point hour estimate, confidence level, assumptions, and dependencies.",
+      "ProjectSummary": "Aggregate metrics for the entire estimate — total hours, overall complexity, suggested duration, and effort distribution across frontend/backend/infrastructure/testing.",
+      "TeamRecommendation": "AI-recommended team composition with size, role mix, seniority requirements, and specialist needs.",
+      "EstimateRisk": "An identified risk factor categorized by type with likelihood, impact, and suggested mitigation.",
+      "ComparableProject": "A historical Ravn project matched to this estimate by similarity, showing estimated vs. actual hours and key learnings.",
+      "ClarificationQuestion": "A question the AI surfaced that, if answered, would significantly change the estimate."
+    },
+    "relationships": [
+      "AIEstimate contains one ProjectSummary",
+      "AIEstimate contains many EstimateFeature",
+      "AIEstimate contains one TeamRecommendation",
+      "AIEstimate contains many EstimateRisk",
+      "AIEstimate contains many ComparableProject",
+      "AIEstimate contains many ClarificationQuestion"
+    ]
+  },
+  "estimate": {
+    "id": "est_01",
+    "title": "E-Commerce Platform Redesign",
+    "clientName": "Meridian Retail",
+    "status": "ai_generated",
+    "aiModelVersion": "claude-sonnet-4-6",
+    "aiEstimateGeneratedAt": "2026-03-10T09:22:45Z",
+    "createdAt": "2026-03-10T09:15:00Z"
+  },
+  "projectSummary": {
+    "totalHoursLow": 1240,
+    "totalHoursLikely": 1680,
+    "totalHoursHigh": 2340,
+    "overallComplexity": "complex",
+    "suggestedDuration": "At 3 engineers, this is likely 14–18 weeks",
+    "effortDistribution": {
+      "frontend": 35,
+      "backend": 40,
+      "infrastructure": 15,
+      "testing": 10
+    }
+  },
+  "features": [
+    {
+      "id": "feat_01",
+      "name": "Product Catalog & Variants",
+      "description": "Migrate and display ~8,000 SKUs with support for size/color variants, up to 8 product images, rich descriptions with embedded video, and hierarchical categories (3 levels deep).",
+      "category": "core",
+      "complexity": "complex",
+      "hoursLow": 160,
+      "hoursLikely": 220,
+      "hoursHigh": 320,
+      "confidence": "medium",
+      "assumptions": "Assumes product data migration from Magento 1 can be done via CSV/API export. Video embedding uses third-party hosting (YouTube/Vimeo), not self-hosted. Category hierarchy limited to 3 levels.",
+      "dependencies": ["feat_10"]
+    },
+    {
+      "id": "feat_02",
+      "name": "Faceted Search & Filtering",
+      "description": "Product search with filters for size, color, price range, brand, and availability. Powered by Algolia with typo tolerance, autocomplete, and results spanning products, categories, and content pages.",
+      "category": "core",
+      "complexity": "moderate",
+      "hoursLow": 80,
+      "hoursLikely": 120,
+      "hoursHigh": 180,
+      "confidence": "high",
+      "assumptions": "Algolia is well-documented with good React SDK. Filter schema maps cleanly to product attributes. Assumes Algolia handles indexing — no custom search engine needed.",
+      "dependencies": ["feat_01"]
+    },
+    {
+      "id": "feat_03",
+      "name": "Shopping Cart",
+      "description": "Persistent cart across sessions for logged-in users. Support guest cart with session-based storage. Cart should handle variant selection, quantity updates, and discount code application.",
+      "category": "core",
+      "complexity": "moderate",
+      "hoursLow": 60,
+      "hoursLikely": 90,
+      "hoursHigh": 140,
+      "confidence": "high",
+      "assumptions": "Cart persists via Redis for guest sessions and database for authenticated users. Discount code validation is server-side. No cart sharing or collaborative cart features.",
+      "dependencies": ["feat_01", "feat_05"]
+    },
+    {
+      "id": "feat_04",
+      "name": "Checkout Flow",
+      "description": "Multi-step checkout: cart review → shipping address → shipping method → payment → confirmation. Stripe for credit cards, PayPal as alternative. Real-time shipping rates via ShipStation API. Gift card support.",
+      "category": "core",
+      "complexity": "very_complex",
+      "hoursLow": 200,
+      "hoursLikely": 280,
+      "hoursHigh": 400,
+      "confidence": "low",
+      "assumptions": "Stripe and PayPal integrations require PCI compliance considerations. ShipStation API reliability is unknown — may need fallback to flat-rate shipping. Gift card system is custom-built, not a third-party service.",
+      "dependencies": ["feat_03"]
+    },
+    {
+      "id": "feat_05",
+      "name": "User Accounts & Authentication",
+      "description": "Email/password registration and login with social login via Google and Apple. Profile management including saved addresses, payment methods, order history with tracking links, and wishlist.",
+      "category": "core",
+      "complexity": "moderate",
+      "hoursLow": 80,
+      "hoursLikely": 110,
+      "hoursHigh": 160,
+      "confidence": "high",
+      "assumptions": "Social login via OAuth 2.0 with established libraries. Saved payment methods tokenized via Stripe. Wishlist is a simple list, not a shareable registry.",
+      "dependencies": []
+    },
+    {
+      "id": "feat_06",
+      "name": "Content Management System",
+      "description": "Marketing landing pages editable by non-technical staff. Blog/editorial section. Homepage banner rotation with scheduling. SEO metadata management across all pages.",
+      "category": "supporting",
+      "complexity": "complex",
+      "hoursLow": 120,
+      "hoursLikely": 180,
+      "hoursHigh": 260,
+      "confidence": "low",
+      "assumptions": "CMS scope is unclear — could range from a basic WYSIWYG editor (simpler) to a full headless CMS integration like Contentful (significantly more complex). This estimate assumes a built-in page builder with block-based editing.",
+      "dependencies": []
+    },
+    {
+      "id": "feat_07",
+      "name": "Admin Dashboard — Orders & Inventory",
+      "description": "Order management (view, status updates, refunds), inventory management with low-stock alerts, and customer lookup. Core operational tools for the Meridian team.",
+      "category": "supporting",
+      "complexity": "complex",
+      "hoursLow": 140,
+      "hoursLikely": 200,
+      "hoursHigh": 280,
+      "confidence": "medium",
+      "assumptions": "Admin is part of the same Next.js app behind role-based access. Refunds processed via Stripe API. Low-stock alerts are in-app notifications only, not email/SMS.",
+      "dependencies": ["feat_04", "feat_05"]
+    },
+    {
+      "id": "feat_08",
+      "name": "Admin Dashboard — Analytics & Marketing",
+      "description": "Sales analytics with daily/weekly/monthly views. Discount code creation and management. Reporting on revenue, orders, and customer metrics.",
+      "category": "supporting",
+      "complexity": "moderate",
+      "hoursLow": 80,
+      "hoursLikely": 120,
+      "hoursHigh": 160,
+      "confidence": "medium",
+      "assumptions": "Analytics use pre-aggregated database views, not real-time calculations. Charts built with a library like Recharts. Discount codes are percentage or fixed-amount only — no complex rule engine.",
+      "dependencies": ["feat_07"]
+    },
+    {
+      "id": "feat_09",
+      "name": "Performance & Caching Layer",
+      "description": "Redis-based session management and page/data caching. CloudFront CDN for static assets. Target sub-2-second page loads across the platform.",
+      "category": "infrastructure",
+      "complexity": "moderate",
+      "hoursLow": 60,
+      "hoursLikely": 80,
+      "hoursHigh": 120,
+      "confidence": "high",
+      "assumptions": "Standard Redis caching patterns with Next.js ISR for page caching. CloudFront configured at the infrastructure level. Performance budget met through good architecture, not complex optimization.",
+      "dependencies": []
+    },
+    {
+      "id": "feat_10",
+      "name": "Data Migration",
+      "description": "Migrate existing product catalog, customer accounts, order history, and content from Magento 1 to the new PostgreSQL database. Requires mapping legacy data models to new schema.",
+      "category": "infrastructure",
+      "complexity": "complex",
+      "hoursLow": 120,
+      "hoursLikely": 180,
+      "hoursHigh": 280,
+      "confidence": "low",
+      "assumptions": "Magento 1 data can be exported via API or database dump. Legacy schema is poorly documented. Customer passwords cannot be migrated — users will need to reset. Order history is read-only import.",
+      "dependencies": []
+    }
+  ],
+  "teamRecommendation": {
+    "teamSize": 3,
+    "roleMix": {
+      "frontend": 1,
+      "backend": 1,
+      "fullstack": 1
+    },
+    "seniorityNotes": "Requires at least 1 senior engineer for the checkout/payment integration and data migration. The CMS and admin dashboard can be handled by mid-level developers.",
+    "specialistNeeds": "Consider a part-time DevOps engineer (0.25 FTE) for AWS infrastructure setup, CI/CD, and CloudFront configuration during the first 4 weeks.",
+    "reasoning": "The project has a heavy backend component (payments, data migration, multi-integration) balanced with significant frontend work (catalog UI, checkout flow, admin dashboard). A 3-person team allows parallel workstreams: one focused on core commerce (catalog + checkout), one on user-facing features (auth + search + CMS), and one on admin + infrastructure."
+  },
+  "risks": [
+    {
+      "id": "risk_01",
+      "category": "technical",
+      "description": "Stripe + PayPal + ShipStation triple integration creates a complex payment and shipping pipeline with multiple external failure points.",
+      "likelihood": "medium",
+      "impact": "high",
+      "mitigation": "Build payment integration first as the highest-risk item. Create a robust error handling layer with fallback shipping rates. Test with sandbox environments early."
+    },
+    {
+      "id": "risk_02",
+      "category": "scope",
+      "description": "CMS scope is ambiguous — 'editable by non-technical staff' could mean anything from a simple banner editor to a full page builder.",
+      "likelihood": "high",
+      "impact": "high",
+      "mitigation": "Clarify CMS requirements with the client before estimation is finalized. Propose a phased approach: basic content editing for launch, advanced page builder in v2."
+    },
+    {
+      "id": "risk_03",
+      "category": "dependency",
+      "description": "Data migration from Magento 1 is high-risk — legacy schema is likely undocumented and data quality unknown.",
+      "likelihood": "high",
+      "impact": "medium",
+      "mitigation": "Request a Magento 1 database dump early for schema analysis. Build migration scripts incrementally with validation at each step. Plan a data cleanup phase."
+    },
+    {
+      "id": "risk_04",
+      "category": "timeline",
+      "description": "5-month timeline is aggressive for this scope. The likely estimate of 1,680 hours at 3 engineers is ~14 weeks of pure development — leaving minimal buffer.",
+      "likelihood": "medium",
+      "impact": "high",
+      "mitigation": "Identify features that can be deferred to post-launch (e.g., wishlist, blog, advanced analytics). Build a phased launch plan with the client."
+    },
+    {
+      "id": "risk_05",
+      "category": "technical",
+      "description": "WCAG 2.1 AA compliance across the entire customer-facing surface adds 15–25% overhead if not planned from the start.",
+      "likelihood": "medium",
+      "impact": "medium",
+      "mitigation": "Integrate accessibility testing into the development workflow from day one. Use an accessible component library (Radix UI / headless UI) as the foundation."
+    },
+    {
+      "id": "risk_06",
+      "category": "team",
+      "description": "The project requires expertise across e-commerce, payments, search (Algolia), and AWS infrastructure — no single engineer covers all domains.",
+      "likelihood": "low",
+      "impact": "medium",
+      "mitigation": "Ensure team has coverage across key domains. Budget time for ramp-up on unfamiliar integrations (especially Algolia and ShipStation)."
+    }
+  ],
+  "comparableProjects": [
+    {
+      "id": "comp_01",
+      "projectName": "StyleHaus E-Commerce Rebuild",
+      "clientName": "StyleHaus",
+      "similarityScore": 0.87,
+      "similarityReasoning": "Very similar scope — Shopify to custom React e-commerce migration with ~5,000 SKUs, Stripe payments, and multi-category catalog. Slightly smaller scale.",
+      "estimatedHours": 1200,
+      "actualHours": 1580,
+      "accuracyRatio": 1.32,
+      "keyLearning": "Payment integration took 1.5x longer than estimated due to edge cases in refund flows and subscription billing. Data migration from Shopify was smoother than expected.",
+      "relevantFeatures": ["Product Catalog", "Checkout Flow", "Data Migration"]
+    },
+    {
+      "id": "comp_02",
+      "projectName": "FreshDirect Marketplace",
+      "clientName": "FreshDirect",
+      "similarityScore": 0.72,
+      "similarityReasoning": "Multi-vendor marketplace with product search (Algolia), user accounts, and admin dashboard. Different domain (food delivery) but similar technical patterns.",
+      "estimatedHours": 900,
+      "actualHours": 1050,
+      "accuracyRatio": 1.17,
+      "keyLearning": "Algolia integration was straightforward — their React SDK is excellent. Admin dashboard scope crept significantly; should have been a separate phase.",
+      "relevantFeatures": ["Faceted Search & Filtering", "Admin Dashboard", "User Accounts"]
+    }
+  ],
+  "clarificationQuestions": [
+    {
+      "id": "q_01",
+      "question": "Does 'mobile-responsive experience' mean responsive web only, or is a PWA with offline capabilities expected?",
+      "context": "PWA adds 80–120 hours for service workers, offline cart, and push notifications. Responsive web is covered in the base estimate.",
+      "impactLevel": "high"
+    },
+    {
+      "id": "q_02",
+      "question": "What level of CMS capability is expected — a basic content editor or a full page builder with drag-and-drop blocks?",
+      "context": "This is the single largest source of estimation uncertainty. A basic editor is ~100 hours; a full page builder is ~250+ hours.",
+      "impactLevel": "high"
+    },
+    {
+      "id": "q_03",
+      "question": "Is multi-currency or multi-language support needed?",
+      "context": "Internationalization adds 200–300 hours across catalog, checkout, and content. The 45 physical stores suggest possible expansion needs.",
+      "impactLevel": "high"
+    },
+    {
+      "id": "q_04",
+      "question": "What are the expected peak traffic volumes (e.g., Black Friday)?",
+      "context": "Affects infrastructure sizing, caching strategy, and load testing requirements. Could add 40–80 hours for auto-scaling and stress testing.",
+      "impactLevel": "medium"
+    },
+    {
+      "id": "q_05",
+      "question": "Should the gift card system support physical gift cards (with barcode scanning at POS) or digital-only?",
+      "context": "Digital-only is included in the checkout estimate. Physical card integration with POS systems would add 60–100 hours.",
+      "impactLevel": "medium"
+    }
+  ]
+}
