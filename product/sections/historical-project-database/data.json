@@ -1,0 +1,230 @@
+{
+  "_meta": {
+    "models": {
+      "HistoricalProject": "A past Ravn project record with estimated-vs-actual hours, tech stack, team composition, features built, lessons learned, and searchable tags.",
+      "ProjectFeature": "A feature that was built as part of a historical project, with its name listed for reference.",
+      "ProjectTag": "A searchable tag assigned to a project for categorization and filtering (e.g., 'e-commerce', 'Stripe', 'React Native')."
+    },
+    "relationships": [
+      "HistoricalProject has many ProjectFeature",
+      "HistoricalProject has many ProjectTag"
+    ]
+  },
+  "projects": [
+    {
+      "id": "hp-001",
+      "name": "Meridian E-Commerce Platform",
+      "clientName": "Meridian Retail",
+      "description": "Full e-commerce rebuild including product catalog, cart, checkout, Stripe payments, admin dashboard, and inventory management. Migrated from legacy Magento to a modern Next.js + Node stack.",
+      "techStack": ["Next.js", "Node.js", "PostgreSQL", "Stripe", "Redis", "AWS"],
+      "estimatedHours": 1840,
+      "actualHours": 2180,
+      "accuracyRatio": 0.84,
+      "teamSize": 5,
+      "roleMix": { "frontend": 2, "backend": 2, "devops": 1 },
+      "features": [
+        { "id": "hf-001", "name": "Product Catalog & Search" },
+        { "id": "hf-002", "name": "Shopping Cart & Wishlist" },
+        { "id": "hf-003", "name": "Checkout & Stripe Payments" },
+        { "id": "hf-004", "name": "Admin Dashboard" },
+        { "id": "hf-005", "name": "Inventory Management" },
+        { "id": "hf-006", "name": "Email Notifications" },
+        { "id": "hf-007", "name": "Analytics Integration" }
+      ],
+      "challenges": "Stripe payment integration was significantly more complex than estimated due to multi-currency support requirements that surfaced mid-project. The legacy data migration from Magento required custom ETL scripts that weren't scoped in the original estimate.",
+      "lessonsLearned": "Always ask about multi-currency support upfront for payment integrations. Budget 15-20% additional hours for legacy data migrations even when they seem straightforward. The Magento data was messier than the client indicated.",
+      "tags": ["e-commerce", "payments", "Stripe", "migration", "Next.js"],
+      "completedAt": "2025-08-15",
+      "createdAt": "2025-01-10"
+    },
+    {
+      "id": "hp-002",
+      "name": "HealthTrack Patient Portal",
+      "clientName": "HealthTrack Systems",
+      "description": "HIPAA-compliant patient portal allowing patients to view medical records, schedule appointments, message providers, and manage prescriptions. Built with strict security and audit logging requirements.",
+      "techStack": ["React", "Python", "Django", "PostgreSQL", "AWS", "Docker"],
+      "estimatedHours": 2400,
+      "actualHours": 2520,
+      "accuracyRatio": 0.95,
+      "teamSize": 6,
+      "roleMix": { "frontend": 2, "backend": 3, "devops": 1 },
+      "features": [
+        { "id": "hf-008", "name": "Patient Dashboard" },
+        { "id": "hf-009", "name": "Medical Records Viewer" },
+        { "id": "hf-010", "name": "Appointment Scheduling" },
+        { "id": "hf-011", "name": "Secure Messaging" },
+        { "id": "hf-012", "name": "Prescription Management" },
+        { "id": "hf-013", "name": "Audit Logging" },
+        { "id": "hf-014", "name": "HIPAA Compliance Layer" }
+      ],
+      "challenges": "HIPAA compliance required extensive audit logging that added complexity to every API endpoint. The secure messaging feature needed end-to-end encryption which hadn't been fully scoped.",
+      "lessonsLearned": "For healthcare projects, add 20% buffer for compliance work. Audit logging should be treated as a feature, not infrastructure — it has real UX implications (admin audit trail views). Start security review early, not at the end.",
+      "tags": ["healthcare", "HIPAA", "compliance", "patient-portal", "security"],
+      "completedAt": "2025-06-20",
+      "createdAt": "2024-11-05"
+    },
+    {
+      "id": "hp-003",
+      "name": "FleetOps Driver Management",
+      "clientName": "FleetOps Logistics",
+      "description": "Real-time driver management system with GPS tracking, route optimization, delivery scheduling, and driver performance analytics for a fleet of 500+ vehicles.",
+      "techStack": ["React Native", "Node.js", "MongoDB", "Redis", "Google Maps API", "Firebase"],
+      "estimatedHours": 1600,
+      "actualHours": 2240,
+      "accuracyRatio": 0.71,
+      "teamSize": 4,
+      "roleMix": { "fullstack": 2, "backend": 1, "devops": 1 },
+      "features": [
+        { "id": "hf-015", "name": "Real-time GPS Tracking" },
+        { "id": "hf-016", "name": "Route Optimization" },
+        { "id": "hf-017", "name": "Delivery Scheduling" },
+        { "id": "hf-018", "name": "Driver Performance Dashboard" },
+        { "id": "hf-019", "name": "Push Notifications" },
+        { "id": "hf-020", "name": "Offline Mode" }
+      ],
+      "challenges": "Real-time GPS tracking at scale (500+ concurrent connections) required a complete architecture rethink mid-project. Offline mode for the React Native app was far more complex than anticipated — syncing state after reconnection created edge cases we hadn't planned for.",
+      "lessonsLearned": "Real-time features at scale need dedicated architecture spikes before estimation. Offline-first mobile apps should be estimated at 1.5-2x the online-only equivalent. Google Maps API costs can spiral — always set up budget alerts early.",
+      "tags": ["logistics", "real-time", "mobile", "React Native", "GPS", "offline"],
+      "completedAt": "2025-10-01",
+      "createdAt": "2025-03-15"
+    },
+    {
+      "id": "hp-004",
+      "name": "Pinnacle CRM Lite",
+      "clientName": "Pinnacle Financial",
+      "description": "Lightweight CRM for a boutique financial advisory firm. Contact management, deal pipeline, meeting notes, and basic reporting. Intentionally minimal — the client wanted simplicity over features.",
+      "techStack": ["Next.js", "Supabase", "Tailwind CSS"],
+      "estimatedHours": 480,
+      "actualHours": 440,
+      "accuracyRatio": 1.09,
+      "teamSize": 2,
+      "roleMix": { "fullstack": 2 },
+      "features": [
+        { "id": "hf-021", "name": "Contact Management" },
+        { "id": "hf-022", "name": "Deal Pipeline Board" },
+        { "id": "hf-023", "name": "Meeting Notes" },
+        { "id": "hf-024", "name": "Basic Reporting" }
+      ],
+      "challenges": "Scope was well-defined from the start. The only challenge was the client requesting a Kanban-style pipeline board late in the process, but the team had anticipated it and already built the foundation.",
+      "lessonsLearned": "Small, well-scoped projects with experienced clients go smoothly. Supabase significantly reduced backend setup time — consider it for lightweight CRUD apps. Simple projects don't need complex estimation — 2-week sprints with weekly check-ins worked well.",
+      "tags": ["CRM", "financial", "Supabase", "lightweight", "Next.js"],
+      "completedAt": "2025-04-10",
+      "createdAt": "2025-02-01"
+    },
+    {
+      "id": "hp-005",
+      "name": "EduStream Learning Platform",
+      "clientName": "EduStream Inc.",
+      "description": "Video-based learning platform with course creation tools, student progress tracking, quizzes, certificates, and instructor analytics. Integrated with Vimeo for video hosting and Stripe for subscriptions.",
+      "techStack": ["React", "Ruby on Rails", "PostgreSQL", "Vimeo API", "Stripe", "Heroku"],
+      "estimatedHours": 2000,
+      "actualHours": 2150,
+      "accuracyRatio": 0.93,
+      "teamSize": 5,
+      "roleMix": { "frontend": 2, "backend": 2, "qa": 1 },
+      "features": [
+        { "id": "hf-025", "name": "Course Builder" },
+        { "id": "hf-026", "name": "Video Player & Progress Tracking" },
+        { "id": "hf-027", "name": "Quiz Engine" },
+        { "id": "hf-028", "name": "Certificate Generation" },
+        { "id": "hf-029", "name": "Subscription Billing" },
+        { "id": "hf-030", "name": "Instructor Analytics Dashboard" }
+      ],
+      "challenges": "Video encoding and adaptive bitrate streaming through Vimeo's API had quirks that weren't documented well. Quiz engine became more complex when the client requested randomized question pools and timed assessments.",
+      "lessonsLearned": "Third-party video APIs always have hidden complexity — budget extra time for integration testing. Quiz engines tend to grow in scope — define question types upfront and resist adding more mid-project. Certificate PDF generation is surprisingly finicky across browsers.",
+      "tags": ["education", "video", "e-learning", "Stripe", "subscriptions", "Rails"],
+      "completedAt": "2025-09-05",
+      "createdAt": "2025-02-20"
+    },
+    {
+      "id": "hp-006",
+      "name": "GreenField IoT Dashboard",
+      "clientName": "GreenField Agriculture",
+      "description": "IoT sensor dashboard for precision agriculture. Displays real-time soil moisture, temperature, and humidity data from field sensors, with alerting thresholds and historical trend charts.",
+      "techStack": ["Vue.js", "Python", "FastAPI", "TimescaleDB", "MQTT", "AWS IoT"],
+      "estimatedHours": 1200,
+      "actualHours": 1380,
+      "accuracyRatio": 0.87,
+      "teamSize": 3,
+      "roleMix": { "frontend": 1, "backend": 1, "devops": 1 },
+      "features": [
+        { "id": "hf-031", "name": "Real-time Sensor Dashboard" },
+        { "id": "hf-032", "name": "Historical Trend Charts" },
+        { "id": "hf-033", "name": "Alert Threshold Configuration" },
+        { "id": "hf-034", "name": "Field Map View" },
+        { "id": "hf-035", "name": "Data Export" }
+      ],
+      "challenges": "MQTT message throughput was higher than expected — needed to implement message batching. TimescaleDB query optimization for large time ranges took significant effort. The field map view required custom GeoJSON rendering.",
+      "lessonsLearned": "IoT projects need load testing early — simulate real sensor volumes before building the UI. Time-series databases are powerful but query optimization is non-trivial. Map features always take longer than expected.",
+      "tags": ["IoT", "agriculture", "real-time", "dashboards", "time-series", "Vue.js"],
+      "completedAt": "2025-07-12",
+      "createdAt": "2025-01-25"
+    },
+    {
+      "id": "hp-007",
+      "name": "LegalDocs Contract Automation",
+      "clientName": "LegalDocs Pro",
+      "description": "Contract generation and management platform. Template-based document creation with merge fields, approval workflows, e-signatures via DocuSign, and a searchable contract repository.",
+      "techStack": ["Next.js", "Node.js", "PostgreSQL", "DocuSign API", "S3", "OpenAI"],
+      "estimatedHours": 1800,
+      "actualHours": 1750,
+      "accuracyRatio": 1.03,
+      "teamSize": 4,
+      "roleMix": { "frontend": 2, "backend": 2 },
+      "features": [
+        { "id": "hf-036", "name": "Template Builder" },
+        { "id": "hf-037", "name": "Document Generation" },
+        { "id": "hf-038", "name": "Approval Workflows" },
+        { "id": "hf-039", "name": "E-Signature Integration" },
+        { "id": "hf-040", "name": "Contract Repository & Search" },
+        { "id": "hf-041", "name": "AI Clause Suggestions" }
+      ],
+      "challenges": "DocuSign API has rate limits that affected bulk sending workflows. The template builder WYSIWYG editor had cross-browser rendering inconsistencies. AI clause suggestion integration required careful prompt engineering.",
+      "lessonsLearned": "E-signature APIs are mature but rate limits matter for batch operations. WYSIWYG editors are always harder than they seem — consider ProseMirror or TipTap over building from scratch. AI features are quick to prototype but need iteration for production quality.",
+      "tags": ["legal", "contracts", "DocuSign", "e-signatures", "AI", "automation"],
+      "completedAt": "2025-11-20",
+      "createdAt": "2025-05-10"
+    },
+    {
+      "id": "hp-008",
+      "name": "NomadPay Payroll Platform",
+      "clientName": "NomadPay",
+      "description": "Multi-country payroll platform for remote teams. Employee onboarding, salary calculations with local tax rules, payment processing, and compliance document generation for 12 countries.",
+      "techStack": ["React", "Go", "PostgreSQL", "Wise API", "AWS Lambda"],
+      "estimatedHours": 3200,
+      "actualHours": 4100,
+      "accuracyRatio": 0.78,
+      "teamSize": 7,
+      "roleMix": { "frontend": 2, "backend": 3, "devops": 1, "qa": 1 },
+      "features": [
+        { "id": "hf-042", "name": "Employee Onboarding" },
+        { "id": "hf-043", "name": "Salary Calculator" },
+        { "id": "hf-044", "name": "Multi-Country Tax Engine" },
+        { "id": "hf-045", "name": "Payment Processing" },
+        { "id": "hf-046", "name": "Compliance Document Generation" },
+        { "id": "hf-047", "name": "Employer Dashboard" },
+        { "id": "hf-048", "name": "Employee Self-Service Portal" }
+      ],
+      "challenges": "Tax rules vary dramatically between countries and change frequently — maintaining 12 country rulesets was a massive ongoing effort. Payment processing through Wise had edge cases with currency conversion timing. Compliance documents required country-specific legal review.",
+      "lessonsLearned": "Multi-country compliance projects should be estimated per-country, not as a multiplier. Tax calculation engines need dedicated ongoing maintenance budget — regulations change. Always prototype payment flows end-to-end with real (test) money before estimating.",
+      "tags": ["payroll", "fintech", "multi-country", "compliance", "Go", "payments"],
+      "completedAt": "2026-01-15",
+      "createdAt": "2025-04-01"
+    }
+  ],
+  "availableTags": [
+    "e-commerce", "payments", "Stripe", "migration", "Next.js", "healthcare", "HIPAA",
+    "compliance", "patient-portal", "security", "logistics", "real-time", "mobile",
+    "React Native", "GPS", "offline", "CRM", "financial", "Supabase", "lightweight",
+    "education", "video", "e-learning", "subscriptions", "Rails", "IoT", "agriculture",
+    "dashboards", "time-series", "Vue.js", "legal", "contracts", "DocuSign", "e-signatures",
+    "AI", "automation", "payroll", "fintech", "multi-country", "Go"
+  ],
+  "availableTechStack": [
+    "Next.js", "React", "React Native", "Vue.js", "Node.js", "Python", "Django",
+    "FastAPI", "Ruby on Rails", "Go", "PostgreSQL", "MongoDB", "Supabase", "TimescaleDB",
+    "Redis", "Stripe", "DocuSign API", "Vimeo API", "Google Maps API", "Wise API",
+    "OpenAI", "AWS", "AWS Lambda", "AWS IoT", "Heroku", "Docker", "Firebase",
+    "MQTT", "S3", "Tailwind CSS"
+  ]
+}
