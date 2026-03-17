@@ -1,145 +1,176 @@
-// Calibration Dashboard Types
+/** Trend direction for metrics */
+export type TrendDirection = 'improving' | 'stable' | 'declining'
 
-export type TimeRangeValue = '3m' | '6m' | '1y' | 'all'
+/** Direction of estimation bias */
+export type BiasDirection = 'under' | 'over'
 
-export type BiasDirection = 'optimistic' | 'pessimistic' | 'neutral'
+/** Category for AI learnings and adjustment patterns */
+export type LearningCategory =
+  | 'complexity'
+  | 'integration'
+  | 'frontend'
+  | 'backend'
+  | 'testing'
+  | 'timeline'
+  | 'team'
+  | 'design'
+  | 'devops'
 
-export type CategoryRating = 'strong' | 'average' | 'weak'
+/** Active tab in the calibration dashboard */
+export type CalibrationTab = 'ai' | 'human' | 'org' | 'learnings'
 
-export type TrendDirection = 'improving' | 'stable' | 'declining' | 'insufficient data'
-
-export type AdjustmentDirection = 'underestimates' | 'overestimates'
-
-export type RiskCategory = 'technical' | 'dependency' | 'scope' | 'compliance' | 'team'
-
-export interface TimeRangeOption {
-  label: string
-  value: TimeRangeValue
-  months: number | null
+/** Top-level KPI summary metrics */
+export interface CalibrationSummary {
+  totalEstimates: number
+  completedEstimates: number
+  averageAccuracy: number
+  averageAdjustmentRate: number
+  aiTrend: TrendDirection
+  aiTrendDelta: number
+  periodStart: string
+  periodEnd: string
 }
 
-// AI Calibration
-
+/** A single month's AI accuracy data point */
 export interface AccuracyDataPoint {
   month: string
   accuracy: number
-  estimateCount?: number
+  estimateCount: number
 }
 
-export interface AdjustmentDirectionBreakdown {
-  increased: number
-  decreased: number
-  unchanged: number
+/** Adjustment rate for a specific work category */
+export interface CategoryAdjustmentRate {
+  category: string
+  adjustmentRate: number
+  avgDelta: number
 }
 
-export interface ImprovementTrend {
-  direction: TrendDirection
-  ratePerQuarter: number
-  description: string
-}
-
+/** A recurring AI adjustment pattern */
 export interface AdjustmentPattern {
   id: string
   pattern: string
-  direction: AdjustmentDirection
-  magnitude: number
-  occurrences: number
-  description: string
+  category: string
+  frequency: number
+  avgMultiplier: number
+  direction: BiasDirection
 }
 
+/** AI calibration tab data */
 export interface AICalibrationData {
-  accuracyTrend: AccuracyDataPoint[]
-  currentAccuracy: number
-  previousPeriodAccuracy: number
-  adjustmentRate: number
-  avgAdjustmentMagnitude: number
-  adjustmentDirection: AdjustmentDirectionBreakdown
-  improvementTrend: ImprovementTrend
-  adjustmentPatterns: AdjustmentPattern[]
+  accuracyOverTime: AccuracyDataPoint[]
+  adjustmentRateByCategory: CategoryAdjustmentRate[]
+  topAdjustmentPatterns: AdjustmentPattern[]
 }
 
-// Human Calibration
-
-export interface CategoryStrength {
+/** Accuracy for a specific work category */
+export interface CategoryAccuracy {
   category: string
   accuracy: number
-  rating: CategoryRating
+  reviewCount: number
 }
 
-export interface Estimator {
-  id: string
-  name: string
-  avatar: string
-  estimatesReviewed: number
-  overallAccuracy: number
-  biasDirection: BiasDirection
-  biasMagnitude: number
-  accuracyTrend: AccuracyDataPoint[]
-  categoryStrengths: CategoryStrength[]
-}
-
+/** Human calibration tab data */
 export interface HumanCalibrationData {
-  estimators: Estimator[]
+  overallAccuracy: number
+  totalReviews: number
+  biasDistribution: {
+    optimistic: number
+    neutral: number
+    pessimistic: number
+  }
+  categoryAccuracy: CategoryAccuracy[]
 }
 
-// Organizational Insights
-
+/** A common estimation miss pattern */
 export interface MissPattern {
   id: string
   pattern: string
-  frequency: number
-  avgOverrun: number
-  description: string
+  multiplier: number
+  occurrences: number
+  category: string
 }
 
-export interface RiskCategoryMaterialization {
-  category: RiskCategory
-  identified: number
-  materialized: number
-  rate: number
-}
-
-export interface RiskMaterializationData {
-  totalRisksIdentified: number
-  risksMaterialized: number
-  materializationRate: number
-  byCategory: RiskCategoryMaterialization[]
-}
-
+/** A category benchmark with trend */
 export interface CategoryBenchmark {
   category: string
-  projectCount: number
-  avgAccuracy: number
   avgMultiplier: number
+  projectCount: number
   trend: TrendDirection
 }
 
-export interface OrgInsightsData {
-  overallAccuracy: number
-  previousPeriodAccuracy: number
-  totalEstimates: number
-  totalProjectsCompleted: number
-  accuracyTrend: AccuracyDataPoint[]
-  commonMissPatterns: MissPattern[]
-  riskMaterialization: RiskMaterializationData
+/** Organizational insights tab data */
+export interface OrgInsights {
+  orgAccuracy: number
+  totalProjectsCalibrated: number
+  riskMaterializationRate: number
+  missPatterns: MissPattern[]
   categoryBenchmarks: CategoryBenchmark[]
 }
 
-// Props
+/** An AI learning derived from past corrections */
+export interface AILearning {
+  id: string
+  category: LearningCategory
+  learning: string
+  confidence: number
+  active: boolean
+  sourceEstimateCount: number
+  createdAt: string
+  updatedAt: string
+}
 
+/** An estimate awaiting actual hours entry */
+export interface PendingActual {
+  id: string
+  estimateId: string
+  estimateTitle: string
+  clientName: string
+  estimatedHours: number
+  finalizedAt: string
+  dueForActuals: boolean
+}
+
+/** A completed calibration entry */
+export interface CalibrationEntry {
+  id: string
+  estimateId: string
+  estimateTitle: string
+  clientName: string
+  estimatedHours: number
+  actualHours: number
+  accuracyRatio: number
+  varianceNotes: string
+  enteredAt: string
+}
+
+/** Per-feature actual hours for the actuals entry modal */
+export interface FeatureActual {
+  featureId: string
+  featureName: string
+  estimatedHours: number
+  actualHours: number | null
+}
+
+/** Props for the Calibration Dashboard section */
 export interface CalibrationDashboardProps {
+  summary: CalibrationSummary
   aiCalibration: AICalibrationData
   humanCalibration: HumanCalibrationData
-  orgInsights: OrgInsightsData
-  timeRangeOptions: TimeRangeOption[]
-  activeTimeRange: TimeRangeValue
+  orgInsights: OrgInsights
+  aiLearnings: AILearning[]
+  pendingActuals: PendingActual[]
+  recentCalibrations: CalibrationEntry[]
 
-  /** Called when the user changes the time range filter */
-  onTimeRangeChange?: (range: TimeRangeValue) => void
-  /** Called when the user switches between tabs */
-  onTabChange?: (tab: 'ai' | 'human' | 'org') => void
-  /** Called when the user clicks export to generate a report */
-  onExportReport?: (tab: 'ai' | 'human' | 'org') => void
-  /** Called when the user selects an estimator to view details */
-  onSelectEstimator?: (estimatorId: string) => void
+  /** Called when the user submits actual hours for an estimate */
+  onEnterActuals?: (estimateId: string, data: {
+    actualHoursTotal: number
+    featureActuals?: FeatureActual[]
+    varianceNotes: string
+  }) => void
+  /** Called when the user changes the active tab */
+  onTabChange?: (tab: CalibrationTab) => void
+  /** Called when the user changes the date range filter */
+  onDateRangeChange?: (range: { start: string; end: string }) => void
+  /** Called when the user clicks export */
+  onExport?: () => void
 }

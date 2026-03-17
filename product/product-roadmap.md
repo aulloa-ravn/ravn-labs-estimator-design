@@ -2,20 +2,23 @@
 
 ## Sections
 
-### 1. PRD Ingestion
-Upload or paste a PRD in any format and have Claude parse it into a structured estimation request — extracting features, constraints, ambiguities, and implicit requirements for review before estimation begins.
+### 1. User Sign In
+Standalone SSO sign-in page with split layout — branded panel with product tagline on the left, WorkOS AuthKit SSO button on the right, with inline error handling for failed or unauthorized sign-in attempts.
 
-### 2. AI Estimation
-Generate a comprehensive first-pass estimate including feature breakdown with hour ranges, project summary, team composition recommendation, risk assessment, comparable projects, and clarification questions.
+### 2. PRD Ingestion
+Upload or paste a PRD and have Claude parse it into a structured estimation request — extracting project overview, feature list, technical constraints, and ambiguities for review before estimation.
 
-### 3. Human Review
-Senior engineers review and adjust the AI estimate with mandatory reasoning capture — accepting, adjusting, splitting, merging, adding, or removing features while documenting why, plus adjusting risks, team composition, and overall confidence.
+### 3. AI Estimation Engine
+Generate a comprehensive first-pass estimate including per-feature complexity ratings, hour ranges, confidence levels, project summary, team composition recommendation, and risk assessment.
 
-### 4. Estimate Output
-Generate polished estimate documents in two flavors — a full internal version with AI-vs-human deltas and reasoning, and a clean client-facing version for proposals — exportable as web view, PDF, or Markdown.
+### 4. Human Review Workspace
+Review and adjust the AI estimate feature-by-feature with mandatory reasoning capture, modify risks and team composition, set overall confidence, and add context notes.
 
-### 5. Historical Projects
-A searchable database of past Ravn projects with estimated vs. actual hours, tech stack, team composition, and lessons learned — powering comparable project search via vector similarity and tag-based filtering.
+### 5. Estimate Output
+View and export finalized estimates as internal (full detail with AI-vs-human deltas) or client-ready (clean, no internal notes) versions via web view and PDF.
 
-### 6. Calibration Dashboard
-Track estimation accuracy over time across three levels — AI calibration (accuracy trends, adjustment patterns), human calibration (per-estimator bias and strengths), and organizational insights (company-wide accuracy, common miss patterns).
+### 6. Historical Project Database
+Searchable archive of past Ravn projects with estimated-vs-actual hours, tech stack, lessons learned, and tags — powering comparable project recommendations for new estimates.
+
+### 7. Calibration Dashboard
+Track estimation accuracy over time across AI, individual estimators, and the organization — surfacing common miss patterns, bias trends, and category benchmarks to improve future estimates.

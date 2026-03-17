@@ -3,34 +3,34 @@
 ## Entities
 
 ### User
-A Ravn employee who interacts with the system. Has a role (partner, senior engineer, engineer, or viewer) that determines permissions — partners and senior engineers can create and review estimates, while engineers can practice and viewers can read.
+A Ravn employee who uses the system. Authenticated via WorkOS AuthKit with a role that determines their permissions (partner, senior engineer, engineer, or viewer).
 
 ### Estimate
-The core artifact — a structured project estimation created from a PRD. Progresses through statuses (draft, AI-generated, in review, finalized, archived) and contains the parsed PRD content, AI-generated analysis, human adjustments, and overall confidence rating.
+A project estimation created from a PRD. Tracks the full lifecycle from draft through AI generation, human review, and finalization. Contains the raw PRD content and its parsed structure.
 
 ### EstimateFeature
-An individual feature within an estimate, identified either by AI extraction or human addition. Carries dual tracks of data: the AI's complexity rating, hour range, and confidence alongside the human reviewer's adjustments and reasoning.
+A discrete feature identified within an estimate, holding both the AI's sizing (complexity, hour range, confidence, assumptions) and the human reviewer's adjustments with reasoning.
 
 ### EstimateRisk
-A potential risk that could affect the estimate, categorized as scope, technical, dependency, team, or timeline. Includes AI-assessed likelihood and impact with mitigation suggestions, plus human overrides with reasoning.
+A risk factor identified for an estimate — either by the AI or added by a human reviewer. Includes category, likelihood, impact, and mitigation strategy with optional human adjustments.
 
 ### EstimateTeamRecommendation
-The recommended team composition for an estimate — team size, role mix, seniority needs, and specialist requirements. Tracks both the AI recommendation and human adjustments with reasoning.
+The recommended team composition for an estimate, including team size, role mix, seniority needs, and specialist requirements — with both AI and human versions.
 
 ### EstimateQuestion
-A clarification question surfaced by the AI about ambiguities in the PRD that significantly affect sizing. Can be answered by the reviewer, with notes on how the answer impacts the estimate.
+A clarification question surfaced by the AI that would significantly affect the estimate if answered. Can be answered over time and linked to impact on sizing.
 
 ### EstimateComparable
-A link between an estimate and a historical project that the system identified as similar, with a similarity score and reasoning about what makes them comparable.
+A link between a new estimate and a similar historical project, with a similarity score, reasoning, and which features are comparable.
 
 ### HistoricalProject
-A record of a past Ravn project including description, tech stack, team composition, estimated vs. actual hours, features built, challenges, and lessons learned. Embedded as a vector for similarity search.
+A past Ravn project record containing name, description, tech stack, team composition, estimated-vs-actual hours, features built, challenges, lessons learned, and searchable tags. Embedded for vector similarity search.
 
 ### CalibrationEntry
-A record comparing what was estimated to what actually happened after a project completes — tracking accuracy ratio, per-feature variance, and notes explaining why the estimate was over or under.
+A record comparing an estimate's predicted hours to the actual hours after project completion, with per-feature breakdowns and variance explanations.
 
 ### AILearning
-A distilled insight derived from calibration data and human adjustment patterns — e.g., "Stripe integrations take 1.4x initial estimates." Fed back into future AI prompts when active and above a confidence threshold.
+A captured insight derived from adjustment patterns and calibration data (e.g., "Stripe integrations take 1.4x initial estimates") that can be injected into future AI prompts.
 
 ## Relationships
 

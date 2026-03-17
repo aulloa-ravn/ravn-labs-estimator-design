@@ -1,57 +1,102 @@
-import type { NavigationItem } from './AppShell'
+import { FileText, Database, BarChart3, Plus, PanelLeftClose, PanelLeft } from 'lucide-react'
+
+export interface NavigationItem {
+  label: string
+  href: string
+  icon?: 'estimates' | 'projects' | 'calibration'
+  isActive?: boolean
+  badge?: string | number
+}
 
 interface MainNavProps {
   items: NavigationItem[]
+  collapsed: boolean
+  onToggleCollapse: () => void
   onNavigate?: (href: string) => void
-  collapsed?: boolean
+  onNewEstimate?: () => void
 }
 
-export function MainNav({ items, onNavigate, collapsed }: MainNavProps) {
-  if (collapsed) {
-    return (
-      <nav className="flex flex-col items-center gap-1 px-2 py-1">
-        {items.map((item) => (
+const iconMap = {
+  estimates: FileText,
+  projects: Database,
+  calibration: BarChart3,
+}
+
+export function MainNav({
+  items,
+  collapsed,
+  onToggleCollapse,
+  onNavigate,
+  onNewEstimate,
+}: MainNavProps) {
+  return (
+    <nav className="flex flex-col gap-1 px-3">
+      {/* New Estimate CTA */}
+      <button
+        onClick={onNewEstimate}
+        className={`flex items-center gap-2.5 rounded-lg bg-indigo-600 text-white font-medium transition-colors hover:bg-indigo-700 active:bg-indigo-800 mb-2 ${
+          collapsed ? 'justify-center px-2 py-2.5' : 'px-3 py-2.5'
+        }`}
+      >
+        <Plus className="w-4.5 h-4.5 shrink-0" strokeWidth={2} />
+        {!collapsed && <span className="text-sm">New Estimate</span>}
+      </button>
+
+      {/* Nav Items */}
+      {items.map((item) => {
+        const Icon = (item.icon && iconMap[item.icon]) || FileText
+        return (
           <button
             key={item.href}
             onClick={() => onNavigate?.(item.href)}
-            title={item.label}
-            className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+            className={`flex items-center gap-2.5 rounded-lg transition-colors text-left group ${
+              collapsed ? 'justify-center px-2 py-2' : 'px-3 py-2'
+            } ${
               item.isActive
-                ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400'
-                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-300'
+                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200'
             }`}
           >
-            {item.icon && (
-              <span className="flex h-4 w-4 items-center justify-center">
-                {item.icon}
-              </span>
+            <Icon
+              className={`w-4.5 h-4.5 shrink-0 ${
+                item.isActive
+                  ? 'text-indigo-600 dark:text-indigo-400'
+                  : 'text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300'
+              }`}
+              strokeWidth={1.5}
+            />
+            {!collapsed && (
+              <>
+                <span className="text-sm font-medium flex-1">{item.label}</span>
+                {item.badge !== undefined && (
+                  <span className="text-xs font-medium bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
+                    {item.badge}
+                  </span>
+                )}
+              </>
             )}
           </button>
-        ))}
-      </nav>
-    )
-  }
+        )
+      })}
 
-  return (
-    <nav className="flex flex-col gap-0.5 px-3 py-1">
-      {items.map((item) => (
+      {/* Collapse Toggle */}
+      <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800">
         <button
-          key={item.href}
-          onClick={() => onNavigate?.(item.href)}
-          className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-            item.isActive
-              ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400'
-              : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+          onClick={onToggleCollapse}
+          className={`flex items-center gap-2.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:text-slate-300 dark:hover:bg-slate-800 transition-colors w-full ${
+            collapsed ? 'justify-center px-2 py-2' : 'px-3 py-2'
           }`}
         >
-          {item.icon && (
-            <span className="flex h-4 w-4 items-center justify-center">
-              {item.icon}
-            </span>
+          {collapsed ? (
+            <PanelLeft className="w-4.5 h-4.5" strokeWidth={1.5} />
+          ) : (
+            <>
+              <PanelLeftClose className="w-4.5 h-4.5" strokeWidth={1.5} />
+              <span className="text-xs">Collapse</span>
+            </>
           )}
-          {item.label}
         </button>
-      ))}
+      </div>
     </nav>
   )
 }

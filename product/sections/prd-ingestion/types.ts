@@ -1,89 +1,107 @@
-// PRD Ingestion Types
+/** Input method for providing PRD content */
+export type PrdSourceType = 'paste' | 'upload'
 
-export type PrdSourceType = 'upload' | 'paste'
+/** Accepted file types for upload */
+export type AcceptedFileType = 'application/pdf' | 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' | 'text/markdown'
 
-export type EstimationRequestStatus = 'uploading' | 'parsing' | 'parsed' | 'error'
+/** Estimate status during ingestion */
+export type IngestionStatus = 'draft' | 'parsing' | 'parsed' | 'ai_generated'
 
-export type AmbiguityStatus = 'unanswered' | 'answered' | 'dismissed'
+/** Feature category as classified by AI */
+export type FeatureCategory = 'core' | 'supporting' | 'infrastructure'
 
-export type ImplicitRequirementStatus = 'pending' | 'accepted' | 'dismissed'
+/** Wizard step identifier */
+export type WizardStep = 'details' | 'prd-input' | 'review'
 
-export type ConstraintCategory = 'stack' | 'integration' | 'security' | 'compliance'
+// --- Data Interfaces ---
 
-export interface ProjectOverview {
-  what: string
-  forWhom: string
-  why: string
-}
-
-export interface EstimationRequest {
+export interface DraftEstimate {
   id: string
   title: string
-  clientName: string
-  status: EstimationRequestStatus
-  prdSourceType: PrdSourceType
-  prdFileName?: string
+  clientName?: string
+  status: IngestionStatus
+  prdSourceType?: PrdSourceType
   createdAt: string
-  projectOverview: ProjectOverview
 }
 
 export interface ExtractedFeature {
   id: string
   name: string
   description: string
-  sortOrder: number
-  inScope: boolean
+  category: FeatureCategory
 }
 
 export interface TechnicalConstraint {
   id: string
-  category: ConstraintCategory
   description: string
 }
 
 export interface Ambiguity {
   id: string
   question: string
-  context: string
-  answer: string | null
-  status: AmbiguityStatus
+  impact: string
 }
 
 export interface ImplicitRequirement {
   id: string
   name: string
   description: string
-  status: ImplicitRequirementStatus
 }
 
-export interface PrdIngestionProps {
-  estimationRequest: EstimationRequest | null
-  extractedFeatures: ExtractedFeature[]
+export interface ParsedResult {
+  projectOverview: string
+  features: ExtractedFeature[]
   technicalConstraints: TechnicalConstraint[]
   ambiguities: Ambiguity[]
   implicitRequirements: ImplicitRequirement[]
-  prdContent?: string
+}
 
-  /** Called when the user uploads a file (PDF or DOCX) */
-  onFileUpload?: (file: File) => void
-  /** Called when the user pastes raw PRD text */
-  onTextPaste?: (text: string, title: string, clientName?: string) => void
-  /** Called when the user edits a feature's name, description, or scope */
-  onFeatureUpdate?: (featureId: string, updates: Partial<ExtractedFeature>) => void
-  /** Called when the user adds a new feature manually */
-  onFeatureAdd?: (name: string, description: string) => void
-  /** Called when the user removes a feature */
-  onFeatureRemove?: (featureId: string) => void
-  /** Called when the user reorders features */
-  onFeatureReorder?: (featureIds: string[]) => void
-  /** Called when the user answers an ambiguity question */
-  onAmbiguityAnswer?: (ambiguityId: string, answer: string) => void
-  /** Called when the user dismisses an ambiguity */
-  onAmbiguityDismiss?: (ambiguityId: string) => void
-  /** Called when the user accepts an implicit requirement (promotes to feature) */
-  onImplicitRequirementAccept?: (requirementId: string) => void
-  /** Called when the user dismisses an implicit requirement */
-  onImplicitRequirementDismiss?: (requirementId: string) => void
-  /** Called when the user clicks "Generate Estimate" to proceed */
-  onGenerateEstimate?: () => void
+export interface ProcessingState {
+  step: number
+  message: string
+  progress: number
+}
+
+// --- Component Props ---
+
+export interface PrdIngestionProps {
+  /** The current draft estimate being created */
+  draftEstimate?: DraftEstimate
+  /** Raw PRD content (text or extracted from file) */
+  prdContent?: string
+  /** Parsed result from AI processing */
+  parsedResult?: ParsedResult
+  /** Processing states for loading UI */
+  processingStates?: ProcessingState[]
+  /** Current wizard step */
+  currentStep?: WizardStep
+  /** Whether the AI is currently parsing */
+  isParsing?: boolean
+
+  // --- Callbacks ---
+
+  /** Called when user submits project details (step 1) */
+  onSubmitDetails?: (details: { title: string; clientName?: string }) => void
+  /** Called when user pastes PRD text */
+  onPasteText?: (text: string) => void
+  /** Called when user uploads a file */
+  onUploadFile?: (file: File) => void
+  /** Called when user edits an extracted feature */
+  onEditFeature?: (featureId: string, updates: Partial<ExtractedFeature>) => void
+  /** Called when user adds a new feature */
+  onAddFeature?: () => void
+  /** Called when user removes a feature */
+  onRemoveFeature?: (featureId: string) => void
+  /** Called when user adds a new ambiguity */
+  onAddAmbiguity?: () => void
+  /** Called when user removes an ambiguity */
+  onRemoveAmbiguity?: (ambiguityId: string) => void
+  /** Called when user confirms extraction and proceeds to estimation */
+  onProceedToEstimation?: () => void
+  /** Called when user saves the current state as draft */
+  onSaveAsDraft?: () => void
+  /** Called when user navigates between wizard steps */
+  onStepChange?: (step: WizardStep) => void
+  /** Called when user navigates back */
+  onBack?: () => void
 }

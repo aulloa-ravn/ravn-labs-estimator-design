@@ -1,37 +1,29 @@
 # Application Shell Specification
 
 ## Overview
-The Estimator uses a sidebar navigation pattern inspired by Linear and Notion — clean, information-dense, and keyboard-friendly. The sidebar provides persistent access to the four main areas of the app, with the estimation workflow (PRD → AI → Review → Output) consolidated under a single "Estimates" list view.
+The Estimator uses a collapsible sidebar navigation pattern inspired by Linear's clean, information-dense UI. The sidebar provides access to the three main areas (Estimates, Projects, Calibration) plus a prominent "New Estimate" action. The shell uses the indigo/amber/slate design token palette with Inter typography.
 
 ## Navigation Structure
-- **New Estimate** → Starts the PRD ingestion workflow (prominent CTA button)
-- **Estimates** → List of all estimates with status, date, and filters (default view)
-- **Projects** → Historical project database for comparables
-- **Calibration** → Accuracy tracking dashboard
-- ---
-- **Settings** → App settings (bottom of sidebar)
+- New Estimate → Create new estimate (primary CTA button)
+- Estimates → Estimate list (all estimates by status: draft, in review, finalized)
+- Projects → Historical project database
+- Calibration → Calibration dashboard (accuracy metrics)
 
 ## User Menu
-Located at the bottom of the sidebar, above the Settings link. Shows:
-- User avatar (initials fallback)
-- User name
-- User role (partner, senior engineer, engineer, viewer)
-- Dropdown with: Profile, Logout
+Located at the bottom of the sidebar. Shows user avatar (initials fallback), name, and role badge. Dropdown provides access to logout. No settings page — user/role management handled via WorkOS admin.
 
 ## Layout Pattern
-- **Sidebar:** Fixed 240px width on desktop, contains logo/product name at top, main nav items, and user menu + settings at bottom
-- **Content area:** Fills remaining viewport width, scrollable independently
-- **No top header bar** — the sidebar handles all navigation chrome
+Collapsible left sidebar (240px expanded, 64px collapsed) with content area filling the remaining width. Sidebar has a subtle border-right separator. Content area has its own scroll context — sidebar remains fixed. The sidebar collapses to icon-only view on narrow screens or via a toggle button.
 
 ## Responsive Behavior
-- **Desktop (1024px+):** Full sidebar (240px) with labels and icons
-- **Tablet (768px–1023px):** Collapsed sidebar (64px) showing icons only, expandable on hover/click
-- **Mobile (<768px):** Hidden sidebar, hamburger menu button in a slim top bar, sidebar slides in as an overlay
+- **Desktop (1024px+):** Full sidebar expanded with labels, content area fills remaining space
+- **Tablet (768px–1023px):** Sidebar collapsed to icon-only (64px), expandable on hover or click
+- **Mobile (<768px):** Sidebar hidden, accessible via hamburger menu in a top bar. Top bar shows logo and user avatar. Sidebar opens as an overlay sheet from the left.
 
 ## Design Notes
 - Active nav item uses indigo-500 background tint with indigo-600 text
-- Hover states use slate-100 (light) / slate-800 (dark) backgrounds
-- "New Estimate" button uses indigo-600 fill, positioned prominently at top of nav
-- Sidebar background: white (light) / slate-900 (dark) with a subtle right border
-- Typography: Inter for all nav labels, JetBrains Mono for any counts/badges
-- Transition: sidebar collapse/expand animates over 200ms
+- Hover state uses slate-100 (light) / slate-800 (dark) background
+- "New Estimate" button uses indigo-600 fill, always visible at top of sidebar
+- Status counts (draft, in review) shown as subtle badges next to Estimates nav item
+- Sidebar background: white (light) / slate-950 (dark) with right border
+- Content area background: slate-50 (light) / slate-900 (dark)

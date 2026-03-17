@@ -1,247 +1,306 @@
 {
   "_meta": {
     "models": {
-      "aiCalibration": "AI-level calibration data including accuracy trend over time, adjustment statistics, and pattern analysis showing what the AI consistently gets wrong.",
-      "humanCalibration": "Per-estimator calibration data showing individual accuracy, bias direction, and category-specific strengths and weaknesses.",
-      "orgInsights": "Organization-wide estimation insights including overall accuracy, common miss patterns, risk materialization rates, and category benchmarks.",
-      "timeRangeOption": "A preset time range filter option for narrowing dashboard data."
+      "CalibrationSummary": "Top-level KPI metrics summarizing estimation accuracy across the organization.",
+      "AICalibrationData": "Time-series and categorical data showing how accurate the AI's first-pass estimates are and how they trend over time.",
+      "AdjustmentPattern": "A recurring pattern where the AI consistently over- or under-estimates a specific category or type of work.",
+      "HumanCalibrationData": "Aggregate metrics showing how accurate human estimators are, their bias tendencies, and accuracy by work category.",
+      "CategoryAccuracy": "Accuracy breakdown for a specific work category (frontend, backend, integrations, etc.).",
+      "OrgInsight": "Organization-wide accuracy metrics, common miss patterns, and category benchmarks.",
+      "MissPattern": "A recurring estimation miss pattern with the typical multiplier and frequency.",
+      "CategoryBenchmark": "A benchmark showing actual-vs-estimated multiplier for a specific project category.",
+      "AILearning": "A captured insight derived from adjustment patterns and calibration data, injected into future AI prompts.",
+      "PendingActual": "An estimate that has been finalized but does not yet have actual hours entered.",
+      "CalibrationEntry": "A completed actuals entry linking an estimate to its actual hours with variance notes."
     },
     "relationships": [
-      "AICalibration aggregates data from many Estimate and CalibrationEntry records",
-      "HumanCalibration groups CalibrationEntry records by reviewer (User)",
-      "OrgInsights aggregates data across all HistoricalProject and CalibrationEntry records"
+      "CalibrationSummary aggregates data from all CalibrationEntry records",
+      "AICalibrationData is derived from CalibrationEntry and EstimateFeature adjustment data",
+      "HumanCalibrationData is derived from CalibrationEntry and reviewer adjustment patterns",
+      "OrgInsight aggregates MissPattern and CategoryBenchmark data",
+      "AILearning is derived from AdjustmentPattern and CalibrationEntry data",
+      "PendingActual references one Estimate",
+      "CalibrationEntry references one Estimate and optionally one HistoricalProject"
     ]
   },
-  "timeRangeOptions": [
-    { "label": "3mo", "value": "3m", "months": 3 },
-    { "label": "6mo", "value": "6m", "months": 6 },
-    { "label": "1yr", "value": "1y", "months": 12 },
-    { "label": "All", "value": "all", "months": null }
-  ],
-  "activeTimeRange": "1y",
+  "summary": {
+    "totalEstimates": 47,
+    "completedEstimates": 32,
+    "averageAccuracy": 0.89,
+    "averageAdjustmentRate": 0.23,
+    "aiTrend": "improving",
+    "aiTrendDelta": 0.04,
+    "periodStart": "2025-01-01",
+    "periodEnd": "2026-03-12"
+  },
   "aiCalibration": {
-    "accuracyTrend": [
-      { "month": "2025-04", "accuracy": 74, "estimateCount": 2 },
-      { "month": "2025-05", "accuracy": 78, "estimateCount": 3 },
-      { "month": "2025-06", "accuracy": 81, "estimateCount": 2 },
-      { "month": "2025-07", "accuracy": 79, "estimateCount": 4 },
-      { "month": "2025-08", "accuracy": 83, "estimateCount": 3 },
-      { "month": "2025-09", "accuracy": 85, "estimateCount": 2 },
-      { "month": "2025-10", "accuracy": 84, "estimateCount": 3 },
-      { "month": "2025-11", "accuracy": 87, "estimateCount": 4 },
-      { "month": "2025-12", "accuracy": 86, "estimateCount": 2 },
-      { "month": "2026-01", "accuracy": 89, "estimateCount": 3 },
-      { "month": "2026-02", "accuracy": 88, "estimateCount": 3 },
-      { "month": "2026-03", "accuracy": 91, "estimateCount": 2 }
+    "accuracyOverTime": [
+      { "month": "2025-01", "accuracy": 0.78, "estimateCount": 3 },
+      { "month": "2025-02", "accuracy": 0.81, "estimateCount": 4 },
+      { "month": "2025-03", "accuracy": 0.79, "estimateCount": 3 },
+      { "month": "2025-04", "accuracy": 0.83, "estimateCount": 4 },
+      { "month": "2025-05", "accuracy": 0.85, "estimateCount": 3 },
+      { "month": "2025-06", "accuracy": 0.84, "estimateCount": 2 },
+      { "month": "2025-07", "accuracy": 0.87, "estimateCount": 3 },
+      { "month": "2025-08", "accuracy": 0.86, "estimateCount": 2 },
+      { "month": "2025-09", "accuracy": 0.89, "estimateCount": 3 },
+      { "month": "2025-10", "accuracy": 0.88, "estimateCount": 2 },
+      { "month": "2025-11", "accuracy": 0.91, "estimateCount": 2 },
+      { "month": "2025-12", "accuracy": 0.90, "estimateCount": 1 }
     ],
-    "currentAccuracy": 91,
-    "previousPeriodAccuracy": 84,
-    "adjustmentRate": 68,
-    "avgAdjustmentMagnitude": 18,
-    "adjustmentDirection": {
-      "increased": 42,
-      "decreased": 15,
-      "unchanged": 43
-    },
-    "improvementTrend": {
-      "direction": "improving",
-      "ratePerQuarter": 4.2,
-      "description": "AI accuracy has improved 4.2 percentage points per quarter over the last year."
-    },
-    "adjustmentPatterns": [
+    "adjustmentRateByCategory": [
+      { "category": "frontend", "adjustmentRate": 0.18, "avgDelta": -0.12 },
+      { "category": "backend", "adjustmentRate": 0.15, "avgDelta": -0.08 },
+      { "category": "integrations", "adjustmentRate": 0.42, "avgDelta": -0.35 },
+      { "category": "testing", "adjustmentRate": 0.31, "avgDelta": -0.28 },
+      { "category": "devops", "adjustmentRate": 0.22, "avgDelta": -0.15 },
+      { "category": "design", "adjustmentRate": 0.12, "avgDelta": 0.05 }
+    ],
+    "topAdjustmentPatterns": [
       {
-        "id": "pat-001",
-        "pattern": "Third-party API integrations",
-        "direction": "underestimates",
-        "magnitude": 1.4,
-        "occurrences": 12,
-        "description": "AI consistently underestimates integration work by ~40%, especially for certification-heavy APIs like Zelle and Plaid."
+        "id": "ap-001",
+        "pattern": "AI underestimates third-party API integrations by ~40%",
+        "category": "integrations",
+        "frequency": 14,
+        "avgMultiplier": 1.42,
+        "direction": "under"
       },
       {
-        "id": "pat-002",
-        "pattern": "Compliance & regulatory work",
-        "direction": "underestimates",
-        "magnitude": 1.55,
-        "occurrences": 8,
-        "description": "SOC 2, HIPAA, and FFIEC compliance testing is underestimated by ~55%. AI doesn't account for audit preparation overhead."
+        "id": "ap-002",
+        "pattern": "AI underestimates testing time for complex business logic",
+        "category": "testing",
+        "frequency": 11,
+        "avgMultiplier": 1.31,
+        "direction": "under"
       },
       {
-        "id": "pat-003",
-        "pattern": "Offline-first architecture",
-        "direction": "underestimates",
-        "magnitude": 1.75,
-        "occurrences": 3,
-        "description": "Conflict resolution and sync reliability for offline-first apps are dramatically underscoped. Small sample but consistent."
+        "id": "ap-003",
+        "pattern": "AI overestimates simple CRUD feature development",
+        "category": "backend",
+        "frequency": 9,
+        "avgMultiplier": 0.78,
+        "direction": "over"
       },
       {
-        "id": "pat-004",
-        "pattern": "Standard CRUD features",
-        "direction": "overestimates",
-        "magnitude": 0.85,
-        "occurrences": 18,
-        "description": "AI pads too much for straightforward list/detail/form screens. Team consistently delivers faster on these."
+        "id": "ap-004",
+        "pattern": "AI underestimates offline-first mobile features",
+        "category": "frontend",
+        "frequency": 5,
+        "avgMultiplier": 1.65,
+        "direction": "under"
       },
       {
-        "id": "pat-005",
-        "pattern": "Push notification systems",
-        "direction": "overestimates",
-        "magnitude": 0.88,
-        "occurrences": 6,
-        "description": "Notification infrastructure is well-understood by the team. AI estimates are ~12% high on average."
-      },
-      {
-        "id": "pat-006",
-        "pattern": "Interactive builders (quiz, form, page)",
-        "direction": "underestimates",
-        "magnitude": 1.6,
-        "occurrences": 4,
-        "description": "Drag-and-drop builders with multiple input types are consistently 60% more complex than AI predicts."
+        "id": "ap-005",
+        "pattern": "AI underestimates compliance and audit logging work",
+        "category": "backend",
+        "frequency": 7,
+        "avgMultiplier": 1.25,
+        "direction": "under"
       }
     ]
   },
   "humanCalibration": {
-    "estimators": [
-      {
-        "id": "est-001",
-        "name": "Sarah Chen",
-        "avatar": "SC",
-        "estimatesReviewed": 14,
-        "overallAccuracy": 92,
-        "biasDirection": "pessimistic",
-        "biasMagnitude": 6,
-        "accuracyTrend": [
-          { "month": "2025-07", "accuracy": 88 },
-          { "month": "2025-08", "accuracy": 90 },
-          { "month": "2025-09", "accuracy": 91 },
-          { "month": "2025-10", "accuracy": 93 },
-          { "month": "2025-11", "accuracy": 94 },
-          { "month": "2025-12", "accuracy": 92 },
-          { "month": "2026-01", "accuracy": 93 },
-          { "month": "2026-02", "accuracy": 91 }
-        ],
-        "categoryStrengths": [
-          { "category": "Mobile (React Native)", "accuracy": 95, "rating": "strong" },
-          { "category": "Backend APIs", "accuracy": 93, "rating": "strong" },
-          { "category": "Compliance", "accuracy": 88, "rating": "average" },
-          { "category": "Data visualization", "accuracy": 82, "rating": "weak" }
-        ]
-      },
-      {
-        "id": "est-002",
-        "name": "Mike Torres",
-        "avatar": "MT",
-        "estimatesReviewed": 11,
-        "overallAccuracy": 87,
-        "biasDirection": "optimistic",
-        "biasMagnitude": 12,
-        "accuracyTrend": [
-          { "month": "2025-07", "accuracy": 82 },
-          { "month": "2025-08", "accuracy": 84 },
-          { "month": "2025-09", "accuracy": 86 },
-          { "month": "2025-10", "accuracy": 88 },
-          { "month": "2025-11", "accuracy": 87 },
-          { "month": "2025-12", "accuracy": 89 },
-          { "month": "2026-01", "accuracy": 90 },
-          { "month": "2026-02", "accuracy": 88 }
-        ],
-        "categoryStrengths": [
-          { "category": "Frontend (React/Next.js)", "accuracy": 94, "rating": "strong" },
-          { "category": "UI/UX implementation", "accuracy": 91, "rating": "strong" },
-          { "category": "Third-party integrations", "accuracy": 78, "rating": "weak" },
-          { "category": "Mobile (React Native)", "accuracy": 84, "rating": "average" }
-        ]
-      },
-      {
-        "id": "est-003",
-        "name": "Priya Kapoor",
-        "avatar": "PK",
-        "estimatesReviewed": 9,
-        "overallAccuracy": 89,
-        "biasDirection": "neutral",
-        "biasMagnitude": 3,
-        "accuracyTrend": [
-          { "month": "2025-09", "accuracy": 85 },
-          { "month": "2025-10", "accuracy": 87 },
-          { "month": "2025-11", "accuracy": 90 },
-          { "month": "2025-12", "accuracy": 88 },
-          { "month": "2026-01", "accuracy": 91 },
-          { "month": "2026-02", "accuracy": 90 }
-        ],
-        "categoryStrengths": [
-          { "category": "Compliance & security", "accuracy": 94, "rating": "strong" },
-          { "category": "Backend APIs", "accuracy": 91, "rating": "strong" },
-          { "category": "Frontend (React/Next.js)", "accuracy": 86, "rating": "average" },
-          { "category": "Mobile (React Native)", "accuracy": 81, "rating": "weak" }
-        ]
-      },
-      {
-        "id": "est-004",
-        "name": "James Liu",
-        "avatar": "JL",
-        "estimatesReviewed": 6,
-        "overallAccuracy": 84,
-        "biasDirection": "optimistic",
-        "biasMagnitude": 15,
-        "accuracyTrend": [
-          { "month": "2025-11", "accuracy": 80 },
-          { "month": "2025-12", "accuracy": 82 },
-          { "month": "2026-01", "accuracy": 85 },
-          { "month": "2026-02", "accuracy": 86 }
-        ],
-        "categoryStrengths": [
-          { "category": "Data visualization", "accuracy": 92, "rating": "strong" },
-          { "category": "Real-time systems", "accuracy": 88, "rating": "strong" },
-          { "category": "Compliance & security", "accuracy": 74, "rating": "weak" },
-          { "category": "Mobile (React Native)", "accuracy": 79, "rating": "weak" }
-        ]
-      }
+    "overallAccuracy": 0.91,
+    "totalReviews": 32,
+    "biasDistribution": {
+      "optimistic": 0.34,
+      "neutral": 0.41,
+      "pessimistic": 0.25
+    },
+    "categoryAccuracy": [
+      { "category": "frontend", "accuracy": 0.93, "reviewCount": 28 },
+      { "category": "backend", "accuracy": 0.90, "reviewCount": 30 },
+      { "category": "integrations", "accuracy": 0.85, "reviewCount": 22 },
+      { "category": "testing", "accuracy": 0.88, "reviewCount": 18 },
+      { "category": "devops", "accuracy": 0.92, "reviewCount": 15 },
+      { "category": "design", "accuracy": 0.95, "reviewCount": 12 }
     ]
   },
   "orgInsights": {
-    "overallAccuracy": 88,
-    "previousPeriodAccuracy": 83,
-    "totalEstimates": 34,
-    "totalProjectsCompleted": 8,
-    "accuracyTrend": [
-      { "month": "2025-04", "accuracy": 80 },
-      { "month": "2025-05", "accuracy": 82 },
-      { "month": "2025-06", "accuracy": 84 },
-      { "month": "2025-07", "accuracy": 83 },
-      { "month": "2025-08", "accuracy": 86 },
-      { "month": "2025-09", "accuracy": 87 },
-      { "month": "2025-10", "accuracy": 86 },
-      { "month": "2025-11", "accuracy": 89 },
-      { "month": "2025-12", "accuracy": 88 },
-      { "month": "2026-01", "accuracy": 90 },
-      { "month": "2026-02", "accuracy": 89 },
-      { "month": "2026-03", "accuracy": 91 }
+    "orgAccuracy": 0.89,
+    "totalProjectsCalibrated": 32,
+    "riskMaterializationRate": 0.38,
+    "missPatterns": [
+      {
+        "id": "mp-001",
+        "pattern": "Stripe and payment integrations",
+        "multiplier": 1.4,
+        "occurrences": 8,
+        "category": "integrations"
+      },
+      {
+        "id": "mp-002",
+        "pattern": "Multi-country compliance features",
+        "multiplier": 1.55,
+        "occurrences": 4,
+        "category": "backend"
+      },
+      {
+        "id": "mp-003",
+        "pattern": "Real-time features at scale (WebSockets, MQTT)",
+        "multiplier": 1.45,
+        "occurrences": 6,
+        "category": "backend"
+      },
+      {
+        "id": "mp-004",
+        "pattern": "WYSIWYG editor implementations",
+        "multiplier": 1.6,
+        "occurrences": 3,
+        "category": "frontend"
+      },
+      {
+        "id": "mp-005",
+        "pattern": "Offline-first mobile sync",
+        "multiplier": 1.7,
+        "occurrences": 3,
+        "category": "frontend"
+      }
     ],
-    "commonMissPatterns": [
-      { "id": "miss-001", "pattern": "Compliance & regulatory overhead", "frequency": 75, "avgOverrun": 1.55, "description": "3 out of 4 projects with compliance requirements exceeded estimates. SOC 2 and FFIEC are the worst offenders." },
-      { "id": "miss-002", "pattern": "Third-party API certification", "frequency": 67, "avgOverrun": 1.35, "description": "External certification timelines (Zelle, Plaid) consistently take longer than planned, blocking dependent features." },
-      { "id": "miss-003", "pattern": "Scope additions mid-project", "frequency": 50, "avgOverrun": 1.2, "description": "Half of all projects had features added after estimate sign-off. Average impact is 20% overrun on affected workstreams." },
-      { "id": "miss-004", "pattern": "Camera/hardware features on mobile", "frequency": 60, "avgOverrun": 1.45, "description": "Camera, GPS, and sensor features on React Native consistently underestimated due to platform-specific edge cases." },
-      { "id": "miss-005", "pattern": "Interactive builder UIs", "frequency": 100, "avgOverrun": 1.6, "description": "Every project with a drag-and-drop builder has overrun. These are consistently the hardest features to estimate." }
-    ],
-    "riskMaterialization": {
-      "totalRisksIdentified": 42,
-      "risksMaterialized": 18,
-      "materializationRate": 43,
-      "byCategory": [
-        { "category": "technical", "identified": 14, "materialized": 8, "rate": 57 },
-        { "category": "dependency", "identified": 8, "materialized": 5, "rate": 63 },
-        { "category": "scope", "identified": 10, "materialized": 3, "rate": 30 },
-        { "category": "compliance", "identified": 6, "materialized": 2, "rate": 33 },
-        { "category": "team", "identified": 4, "materialized": 0, "rate": 0 }
-      ]
-    },
     "categoryBenchmarks": [
-      { "category": "Mobile (React Native)", "projectCount": 5, "avgAccuracy": 87, "avgMultiplier": 1.15, "trend": "improving" },
-      { "category": "Web (React/Next.js)", "projectCount": 3, "avgAccuracy": 92, "avgMultiplier": 1.08, "trend": "stable" },
-      { "category": "Full-stack (multi-platform)", "projectCount": 2, "avgAccuracy": 82, "avgMultiplier": 1.22, "trend": "improving" },
-      { "category": "Compliance-heavy projects", "projectCount": 4, "avgAccuracy": 81, "avgMultiplier": 1.35, "trend": "improving" },
-      { "category": "Real-time / WebSocket", "projectCount": 2, "avgAccuracy": 89, "avgMultiplier": 1.12, "trend": "stable" },
-      { "category": "Offline-first mobile", "projectCount": 1, "avgAccuracy": 80, "avgMultiplier": 1.25, "trend": "insufficient data" }
+      { "category": "E-Commerce", "avgMultiplier": 1.18, "projectCount": 6, "trend": "improving" },
+      { "category": "Healthcare / Compliance", "avgMultiplier": 1.08, "projectCount": 4, "trend": "stable" },
+      { "category": "Mobile (React Native)", "avgMultiplier": 1.35, "projectCount": 5, "trend": "improving" },
+      { "category": "IoT / Real-time", "avgMultiplier": 1.25, "projectCount": 3, "trend": "stable" },
+      { "category": "SaaS / CRUD", "avgMultiplier": 0.95, "projectCount": 8, "trend": "stable" },
+      { "category": "AI / ML Features", "avgMultiplier": 1.3, "projectCount": 4, "trend": "declining" },
+      { "category": "Fintech / Payments", "avgMultiplier": 1.28, "projectCount": 5, "trend": "improving" }
     ]
-  }
+  },
+  "aiLearnings": [
+    {
+      "id": "al-001",
+      "category": "integration",
+      "learning": "Stripe payment integrations take 1.4x the initial estimate on average. Multi-currency support adds an additional 20-30% complexity that is frequently missed in initial scoping.",
+      "confidence": 0.92,
+      "active": true,
+      "sourceEstimateCount": 8,
+      "createdAt": "2025-09-15",
+      "updatedAt": "2026-01-10"
+    },
+    {
+      "id": "al-002",
+      "category": "testing",
+      "learning": "Testing time for features with complex business logic (tax calculations, approval workflows, permission systems) is consistently underestimated by 30%. Budget testing at 25-30% of development time for these features.",
+      "confidence": 0.88,
+      "active": true,
+      "sourceEstimateCount": 11,
+      "createdAt": "2025-08-20",
+      "updatedAt": "2025-12-05"
+    },
+    {
+      "id": "al-003",
+      "category": "frontend",
+      "learning": "Offline-first mobile features (React Native with local sync) should be estimated at 1.5-2x the online-only equivalent. State reconciliation after reconnection creates significant edge cases.",
+      "confidence": 0.85,
+      "active": true,
+      "sourceEstimateCount": 5,
+      "createdAt": "2025-10-01",
+      "updatedAt": "2026-02-14"
+    },
+    {
+      "id": "al-004",
+      "category": "backend",
+      "learning": "HIPAA and compliance-heavy features need a 20% buffer for audit logging, which should be treated as a feature with real UX implications rather than infrastructure.",
+      "confidence": 0.90,
+      "active": true,
+      "sourceEstimateCount": 4,
+      "createdAt": "2025-07-12",
+      "updatedAt": "2025-11-30"
+    },
+    {
+      "id": "al-005",
+      "category": "complexity",
+      "learning": "Simple CRUD features tend to be overestimated by ~22% when using modern frameworks like Supabase or Firebase. Consider reducing estimates for straightforward data management screens.",
+      "confidence": 0.78,
+      "active": true,
+      "sourceEstimateCount": 9,
+      "createdAt": "2025-06-05",
+      "updatedAt": "2025-10-18"
+    },
+    {
+      "id": "al-006",
+      "category": "integration",
+      "learning": "Map and geospatial features (Google Maps, Mapbox, custom GeoJSON) consistently take 1.3x estimates. Custom rendering and cross-browser issues are the main underestimated areas.",
+      "confidence": 0.82,
+      "active": false,
+      "sourceEstimateCount": 3,
+      "createdAt": "2025-11-01",
+      "updatedAt": "2026-01-20"
+    },
+    {
+      "id": "al-007",
+      "category": "timeline",
+      "learning": "Multi-country regulatory projects should be estimated per-country rather than applying a multiplier. Tax rules, compliance docs, and payment rails vary dramatically between jurisdictions.",
+      "confidence": 0.91,
+      "active": true,
+      "sourceEstimateCount": 4,
+      "createdAt": "2026-01-15",
+      "updatedAt": "2026-02-28"
+    }
+  ],
+  "pendingActuals": [
+    {
+      "id": "pa-001",
+      "estimateId": "est-034",
+      "estimateTitle": "Nexus Analytics Platform",
+      "clientName": "Nexus Data",
+      "estimatedHours": 1600,
+      "finalizedAt": "2025-11-10",
+      "dueForActuals": true
+    },
+    {
+      "id": "pa-002",
+      "estimateId": "est-039",
+      "estimateTitle": "BrightPath Onboarding Flow",
+      "clientName": "BrightPath HR",
+      "estimatedHours": 720,
+      "finalizedAt": "2025-12-20",
+      "dueForActuals": true
+    },
+    {
+      "id": "pa-003",
+      "estimateId": "est-041",
+      "estimateTitle": "VaultSync Document Manager",
+      "clientName": "VaultSync Inc.",
+      "estimatedHours": 960,
+      "finalizedAt": "2026-01-08",
+      "dueForActuals": false
+    }
+  ],
+  "recentCalibrations": [
+    {
+      "id": "ce-001",
+      "estimateId": "est-028",
+      "estimateTitle": "Meridian E-Commerce Platform",
+      "clientName": "Meridian Retail",
+      "estimatedHours": 1840,
+      "actualHours": 2180,
+      "accuracyRatio": 0.84,
+      "varianceNotes": "Stripe multi-currency support was significantly more complex than estimated. Legacy Magento data migration required custom ETL scripts not scoped in original estimate.",
+      "enteredAt": "2025-09-01"
+    },
+    {
+      "id": "ce-002",
+      "estimateId": "est-031",
+      "estimateTitle": "HealthTrack Patient Portal",
+      "clientName": "HealthTrack Systems",
+      "estimatedHours": 2400,
+      "actualHours": 2520,
+      "accuracyRatio": 0.95,
+      "varianceNotes": "HIPAA audit logging added slightly more time than expected but overall very close to estimate. Secure messaging E2E encryption was the main delta.",
+      "enteredAt": "2025-07-15"
+    },
+    {
+      "id": "ce-003",
+      "estimateId": "est-025",
+      "estimateTitle": "Pinnacle CRM Lite",
+      "clientName": "Pinnacle Financial",
+      "estimatedHours": 480,
+      "actualHours": 440,
+      "accuracyRatio": 1.09,
+      "varianceNotes": "Came in under estimate. Supabase reduced backend setup time significantly. Well-scoped project with experienced client.",
+      "enteredAt": "2025-05-01"
+    }
+  ]
 }

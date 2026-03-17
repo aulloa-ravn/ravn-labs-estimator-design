@@ -1,93 +1,137 @@
-// Estimate Output Types
+/** Complexity rating */
+export type Complexity = 'simple' | 'moderate' | 'complex' | 'very_complex'
 
-export type DocumentFlavor = 'internal' | 'client'
+/** Confidence level */
+export type Confidence = 'high' | 'medium' | 'low'
 
-export type DocumentStatus = 'draft' | 'finalized'
+/** Feature category */
+export type FeatureCategory = 'core' | 'supporting' | 'infrastructure'
 
-export type ConfidenceLevel = 'high' | 'medium' | 'low'
+/** Risk category */
+export type RiskCategory = 'scope' | 'technical' | 'dependency' | 'team' | 'timeline'
 
-export type RiskSeverity = 'high' | 'medium' | 'low'
+/** Likelihood or impact level */
+export type Level = 'low' | 'medium' | 'high'
 
-export type RiskCategory = 'scope' | 'technical' | 'dependency' | 'team' | 'compliance'
+/** Which output view is active */
+export type OutputView = 'internal' | 'client'
 
-export type AssumptionType = 'assumption' | 'exclusion'
+// --- Data Interfaces ---
 
-export interface EstimateDocument {
+export interface FinalizedEstimate {
   id: string
-  estimateId: string
   title: string
   clientName: string
-  preparedBy: string
-  preparedDate: string
-  status: DocumentStatus
-  totalHoursMin: number
-  totalHoursMax: number
-  overallConfidence: ConfidenceLevel
-  timelineEstimate: string
-  executiveSummary: string
-  confidenceCaveats: string
+  status: 'finalized'
+  aiModelVersion: string
+  finalizedAt: string
+  reviewerName: string
+  overallConfidence: Confidence
+  contextNotes: string
+  totalHoursLow: number
+  totalHoursLikely: number
+  totalHoursHigh: number
 }
 
-export interface DocumentFeature {
+export interface OutputFeature {
   id: string
   name: string
   description: string
-  aiHoursMin: number | null
-  aiHoursMax: number | null
-  humanHoursMin: number
-  humanHoursMax: number
-  confidence: ConfidenceLevel
+  category: FeatureCategory
+  aiHoursLow: number | null
+  aiHoursLikely: number | null
+  aiHoursHigh: number | null
+  aiComplexity: Complexity | null
+  aiConfidence: Confidence | null
+  finalHoursLow: number
+  finalHoursLikely: number
+  finalHoursHigh: number
+  finalComplexity: Complexity
   wasAdjusted: boolean
   adjustmentReasoning: string | null
 }
 
-export interface DocumentRisk {
+export interface RemovedFeature {
   id: string
-  title: string
-  severity: RiskSeverity
+  name: string
+  reasoning: string
+}
+
+export interface OutputRisk {
+  id: string
   category: RiskCategory
-  internalDescription: string
-  clientDescription: string
+  description: string
+  likelihood: Level
+  impact: Level
   mitigation: string
-  hoursImpact: number
+  clientFacing: string
 }
 
-export interface DocumentTeamRole {
-  role: string
-  count: number
-  seniority: string
-  rationale: string
+export interface OutputTeamRecommendation {
+  teamSize: number
+  roleMix: Record<string, number>
+  seniorityNotes: string
+  specialistNeeds: string
+  reasoning: string
 }
 
-export interface DocumentComparable {
+export interface OutputComparable {
   id: string
   projectName: string
   similarityScore: number
   estimatedHours: number
   actualHours: number
-  keyTakeaway: string
+  keyLearning: string
 }
 
-export interface DocumentAssumption {
+export interface OutputAssumption {
   id: string
-  type: AssumptionType
+  text: string
+  type: 'assumption'
+}
+
+export interface OutputExclusion {
+  id: string
   text: string
 }
 
-export interface EstimateOutputProps {
-  document: EstimateDocument
-  features: DocumentFeature[]
-  risks: DocumentRisk[]
-  teamRoles: DocumentTeamRole[]
-  comparables: DocumentComparable[]
-  assumptions: DocumentAssumption[]
+export interface OutputTimeline {
+  id: string
+  phase: string
+  description: string
+  weeks: string
+}
 
-  /** Called when the user toggles between internal and client document flavors */
-  onFlavorChange?: (flavor: DocumentFlavor) => void
-  /** Called when the user exports as a shareable web view link */
-  onExportWebLink?: () => void
-  /** Called when the user exports as Markdown download */
-  onExportMarkdown?: () => void
-  /** Called when the user copies the document content to clipboard */
-  onCopyToClipboard?: () => void
+// --- Component Props ---
+
+export interface EstimateOutputProps {
+  /** The finalized estimate */
+  estimate: FinalizedEstimate
+  /** Features in the finalized estimate (after review) */
+  features: OutputFeature[]
+  /** Features that were removed during review */
+  removedFeatures: RemovedFeature[]
+  /** Risk factors */
+  risks: OutputRisk[]
+  /** Team recommendation */
+  teamRecommendation: OutputTeamRecommendation
+  /** Comparable historical projects */
+  comparableProjects: OutputComparable[]
+  /** Key assumptions */
+  assumptions: OutputAssumption[]
+  /** Explicit exclusions */
+  exclusions: OutputExclusion[]
+  /** Timeline phases */
+  timeline: OutputTimeline[]
+  /** Which view tab is currently active */
+  activeView?: OutputView
+
+  // --- Callbacks ---
+
+  /** Called when user switches between Internal and Client tabs */
+  onToggleView?: (view: OutputView) => void
+  /** Called when user clicks Export PDF */
+  onExportPdf?: (view: OutputView) => void
+  /** Called when user navigates back */
+  onBack?: () => void
 }

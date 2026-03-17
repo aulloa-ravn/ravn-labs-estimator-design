@@ -1,56 +1,37 @@
 # PRD Ingestion Specification
 
 ## Overview
-The entry point of the estimation workflow. Users upload a PDF/DOCX file or paste raw text, Claude parses it into a structured estimation request (project overview, features, technical constraints, ambiguities, implicit requirements), and the user reviews and edits the extraction before proceeding to AI estimation. This is purely the creation flow — the Estimates list view handles showing past items.
+The PRD Ingestion section is the entry point for creating a new estimate. Users provide a PRD via paste or file upload through a guided step wizard, then Claude parses it into a structured estimation request. The user reviews and edits the extracted structure (features, technical constraints, ambiguities, implicit requirements) in a side-by-side view before proceeding to AI estimation.
 
 ## User Flows
-
-### Upload or Paste PRD
-- User lands on a clean input screen with two options: upload a file (PDF or DOCX) or paste text
-- File upload supports drag-and-drop and file picker
-- Paste input is a large textarea for copying PRD content
-- User provides a project title and optional client name before submitting
-- Clicking "Parse PRD" sends the content to Claude for extraction
-- A loading state shows during parsing with a progress indication
-
-### Review Extracted Structure (Side-by-Side)
-- Left panel shows the original PRD content (scrollable, read-only)
-- Right panel shows Claude's extracted structure organized into sections:
-  - **Project Overview** — what's being built, for whom, why
-  - **Extracted Features** — list of discrete features identified
-  - **Technical Constraints** — specified tech stack, integrations, security, compliance
-  - **Ambiguities** — questions the PRD doesn't answer that affect sizing (displayed as callout cards with a text field to answer each)
-  - **Implicit Requirements** — things not stated but probably needed (displayed as suggested features the user can accept or dismiss)
-
-### Edit Extracted Features
-- Each feature shows name and description
-- Users can click a feature to open a detail panel for editing name, description, and marking as in/out of scope
-- Users can add new features the AI missed
-- Users can remove features that are out of scope
-- Users can reorder features via drag or move buttons
-- Feature count badge shows total active features
-
-### Resolve Ambiguities
-- Each ambiguity is a callout card with the question and context about why it matters
-- User can type an answer, mark as "not applicable," or leave unanswered
-- Answered ambiguities collapse and show a green checkmark
-- Unanswered ambiguities show a warning but don't block proceeding
-
-### Proceed to Estimation
-- A "Generate Estimate" button at the bottom of the review panel
-- Button shows a count of unresolved ambiguities as a soft warning
-- Clicking proceeds to the AI Estimation section with the reviewed structure as input
+- User clicks "New Estimate" from the sidebar and enters a step wizard
+- Step 1: Enter project name and optional client name
+- Step 2: Choose input method (paste text or upload PDF/DOCX/MD file), then provide the PRD content
+- Step 3: System shows a loading/processing state while Claude parses the PRD
+- Step 4: Side-by-side review — original PRD on the left, extracted structure on the right
+- In the review view, user can edit feature names and descriptions inline
+- User can add new features the AI missed
+- User can remove features that are out of scope
+- User can mark ambiguities as resolved or add new ones
+- User confirms the extracted structure and proceeds to AI estimation (transitions to the AI Estimation Engine section)
+- User can save as draft at any step and return later
+- User can go back to previous steps to change input
 
 ## UI Requirements
-- Side-by-side layout: original PRD (left, ~40% width) and extracted structure (right, ~60% width)
-- On mobile, stack vertically with a tab toggle between original and extracted views
-- Upload area uses a dashed border drop zone with file type indicators
-- Parsing loading state shows an animated skeleton of the extraction structure
-- Feature list items have subtle hover states and drag handles
-- Ambiguity callout cards use amber/warning styling to draw attention
-- Implicit requirement cards use indigo/info styling with accept/dismiss buttons
-- "Generate Estimate" CTA uses primary indigo-600 styling, disabled until at least one feature exists
-- All text uses Inter; feature counts and metadata use JetBrains Mono
+- Step wizard with clear progress indicator (3 steps: Details → PRD Input → Review)
+- Step 1: Simple form with project name (required) and client name (optional) fields
+- Step 2: Tab toggle between "Paste" and "Upload" input methods
+- Paste tab: large textarea with placeholder guidance
+- Upload tab: drag-and-drop zone accepting PDF, DOCX, and Markdown files with file type validation
+- Processing state: skeleton/shimmer loading with status message ("Parsing PRD...", "Extracting features...")
+- Step 3 (Review): Side-by-side layout — left panel shows original PRD content (read-only, scrollable), right panel shows extracted items in editable sections
+- Extracted structure organized into collapsible groups: Project Overview, Features, Technical Constraints, Ambiguities, Implicit Requirements
+- Each feature is an editable card with name and description fields
+- Add/remove buttons for features and ambiguities
+- "Proceed to Estimation" primary action button at bottom of review step
+- "Save as Draft" secondary action available at every step
+- Back button to navigate between wizard steps
+- Responsive: side-by-side collapses to stacked layout on tablet/mobile
 
 ## Configuration
 - shell: true

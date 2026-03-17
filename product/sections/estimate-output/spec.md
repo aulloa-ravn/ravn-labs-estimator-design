@@ -1,28 +1,27 @@
 # Estimate Output Specification
 
 ## Overview
-Generate polished estimate documents in two flavors from a finalized estimate. The internal version (for Ravn) includes the full feature breakdown with AI-vs-human deltas and reasoning, risk assessment, team recommendation, comparable projects, and confidence caveats. The client-facing version (for SOW/proposals) presents a clean proposal with feature descriptions, total hour/cost range, timeline estimate, key assumptions and exclusions, and client-appropriate risk framing. Both are fully auto-generated with no manual editing.
+The Estimate Output section displays a finalized estimate in two formats: an internal version (for Ravn) with full detail including AI-vs-human deltas, reasoning, risks, team recommendation, and comparable projects; and a client version (for SOW/proposals) with a clean presentation showing features, hour ranges, timeline, assumptions, and client-appropriate risk framing. Users toggle between views via tabs and can export either version as a PDF.
 
 ## User Flows
-- View the estimate document in a live preview with a toolbar to toggle between internal and client-facing flavors
-- Toggle between internal and client document flavors to compare content
-- Export the document as a shareable web view link
-- Export the document as a Markdown download
-- Copy the full document content to clipboard with one click
-- View the internal version with: executive summary, full feature breakdown (hours, confidence, AI vs. human deltas with reasoning), risk assessment with mitigations, team recommendation with rationale, comparable projects with similarity scores, and overall confidence with caveats
-- View the client version with: executive summary, feature list with descriptions, total hour range, timeline estimate, key assumptions and exclusions, and risk factors (client-appropriate framing without internal details)
+- After finalizing an estimate in the Human Review Workspace, the user is navigated to the Estimate Output section
+- The page defaults to the Internal view, showing the full estimate with all detail
+- User can toggle between Internal and Client tabs at the top to switch views
+- Internal view shows: full feature breakdown with hour ranges, risk assessment with mitigations, team recommendation, comparable projects, AI-vs-human adjustments (what changed and why), confidence level, and caveats
+- Client view shows: feature list with descriptions, total hour range, timeline estimate, key assumptions and exclusions, risk factors with client-appropriate framing — no internal notes, no AI comparisons, no reasoning
+- User can click "Export PDF" to download the currently viewed version as a PDF document
+- User can navigate back to the estimates list or start a new estimate
 
 ## UI Requirements
-- Live document preview as the primary view, rendered like a formatted document/report
-- Toolbar at the top with flavor toggle (Internal / Client), export buttons (Web Link, Markdown, Copy), and document title
-- Internal flavor shows AI-vs-human delta annotations inline on adjusted features (strikethrough original → adjusted, with reasoning collapsed/expandable)
-- Client flavor is clean and presentational — no delta annotations, no internal jargon, no reviewer names
-- Document sections rendered as clearly delineated blocks with headers
-- Feature breakdown as a table (internal) or clean list (client)
-- Risk section uses severity badges in internal view, simplified language in client view
-- Comparable projects section only appears in internal flavor
-- Print-friendly styling for the document preview area
-- Responsive — readable on tablet and desktop
+- Tab toggle at the top of the page: "Internal" and "Client" — clearly indicating which view is active
+- Estimate header with project name, client name, finalized date, and reviewer name
+- Internal view: structured sections for features (table with hours L/M/H, complexity, confidence, and human adjustment deltas), risks, team composition, comparable projects, and a "Changes from AI" summary showing all reviewer modifications with reasoning
+- Client view: polished presentation with feature descriptions and hour ranges in a clean table, total hours prominently displayed, timeline section, assumptions list, exclusions list, and risk factors without internal severity labels
+- "Export PDF" button in the header area, exports whichever tab is currently active
+- Hours only — no cost/dollar amounts (cost is handled outside the tool)
+- Clean, professional typography suitable for a document that may be shared externally
+- Responsive: readable on tablet, stacks on mobile
+- shell: true
 
 ## Configuration
 - shell: true

@@ -1,5 +1,7 @@
 export { CalibrationDashboard } from './CalibrationDashboard'
+export { KPICards } from './KPICards'
 export { AICalibrationTab } from './AICalibrationTab'
 export { HumanCalibrationTab } from './HumanCalibrationTab'
 export { OrgInsightsTab } from './OrgInsightsTab'
-export { MiniLineChart } from './MiniLineChart'
+export { AILearningsTab } from './AILearningsTab'
+export { EnterActualsModal } from './EnterActualsModal'

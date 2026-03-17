@@ -1,136 +1,169 @@
 import type { AICalibrationData } from '@/../product/sections/calibration-dashboard/types'
-import { MiniLineChart } from './MiniLineChart'
+import { TrendingDown, TrendingUp, ArrowDown, ArrowUp } from 'lucide-react'
 
 interface AICalibrationTabProps {
   data: AICalibrationData
 }
 
-function TrendBadge({ current, previous }: { current: number; previous: number }) {
-  const diff = current - previous
-  const isPositive = diff > 0
-  return (
-    <span className={`inline-flex items-center gap-0.5 text-xs font-medium ${isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
-      <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" d={isPositive ? 'M4.5 15.75l7.5-7.5 7.5 7.5' : 'M19.5 8.25l-7.5 7.5-7.5-7.5'} />
-      </svg>
-      {Math.abs(diff)}pts
-    </span>
-  )
-}
-
-export function AICalibrationTab({ data }: AICalibrationTabProps) {
-  const totalAdjustments = data.adjustmentDirection.increased + data.adjustmentDirection.decreased + data.adjustmentDirection.unchanged
-  const increasedPct = Math.round((data.adjustmentDirection.increased / totalAdjustments) * 100)
-  const decreasedPct = Math.round((data.adjustmentDirection.decreased / totalAdjustments) * 100)
-  const unchangedPct = 100 - increasedPct - decreasedPct
+function AccuracyChart({ dataPoints }: { dataPoints: AICalibrationData['accuracyOverTime'] }) {
+  const max = Math.max(...dataPoints.map((d) => d.accuracy))
+  const min = Math.min(...dataPoints.map((d) => d.accuracy))
+  const range = max - min || 0.1
 
   return (
-    <div className="space-y-5">
-      {/* Top Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-4">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Current Accuracy</p>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">{data.currentAccuracy}%</span>
-            <TrendBadge current={data.currentAccuracy} previous={data.previousPeriodAccuracy} />
-          </div>
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-5">
+      <h3 className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">
+        AI Accuracy Over Time
+      </h3>
+      <div className="relative h-44">
+        {/* Y-axis labels */}
+        <div className="absolute left-0 top-0 bottom-6 w-10 flex flex-col justify-between text-right pr-2">
+          <span className="text-[9px] font-mono text-slate-400 tabular-nums">{Math.round(max * 100)}%</span>
+          <span className="text-[9px] font-mono text-slate-400 tabular-nums">{Math.round(((max + min) / 2) * 100)}%</span>
+          <span className="text-[9px] font-mono text-slate-400 tabular-nums">{Math.round(min * 100)}%</span>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-4">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Adjustment Rate</p>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">{data.adjustmentRate}%</span>
-            <span className="text-xs text-slate-400 dark:text-slate-500">of estimates adjusted</span>
-          </div>
-        </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-4">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Avg. Adjustment</p>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">{data.avgAdjustmentMagnitude}%</span>
-            <span className="text-xs text-slate-400 dark:text-slate-500">magnitude</span>
-          </div>
-        </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-4">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Improvement</p>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">+{data.improvementTrend.ratePerQuarter}</span>
-            <span className="text-xs text-slate-400 dark:text-slate-500">pts/quarter</span>
-          </div>
-        </div>
-      </div>
 
-      {/* Accuracy Trend Chart */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-5">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Accuracy Over Time</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{data.improvementTrend.description}</p>
-          </div>
-        </div>
-        <MiniLineChart data={data.accuracyTrend} height={200} color="indigo" />
-      </div>
+        {/* Chart area */}
+        <div className="ml-10 h-full flex items-end gap-1.5 pb-6">
+          {dataPoints.map((point, i) => {
+            const height = ((point.accuracy - min) / range) * 100
+            const isLast = i === dataPoints.length - 1
+            const monthLabel = new Date(point.month + '-01').toLocaleDateString('en-US', { month: 'short' })
 
-      {/* Adjustment Direction Breakdown */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-5">
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-4">Adjustment Direction</h3>
-        <div className="flex items-center gap-1 h-6 rounded-full overflow-hidden mb-3">
-          <div
-            className="h-full bg-red-400 dark:bg-red-500 rounded-l-full transition-all"
-            style={{ width: `${increasedPct}%` }}
-          />
-          <div
-            className="h-full bg-slate-200 dark:bg-slate-600 transition-all"
-            style={{ width: `${unchangedPct}%` }}
-          />
-          <div
-            className="h-full bg-emerald-400 dark:bg-emerald-500 rounded-r-full transition-all"
-            style={{ width: `${decreasedPct}%` }}
-          />
-        </div>
-        <div className="flex items-center justify-between text-xs">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-400 dark:bg-red-500" />
-            <span className="text-slate-600 dark:text-slate-400">Increased ({increasedPct}%)</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-slate-200 dark:bg-slate-600" />
-            <span className="text-slate-600 dark:text-slate-400">Unchanged ({unchangedPct}%)</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 dark:bg-emerald-500" />
-            <span className="text-slate-600 dark:text-slate-400">Decreased ({decreasedPct}%)</span>
-          </span>
-        </div>
-      </div>
-
-      {/* Adjustment Patterns */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-5">
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-4">Adjustment Patterns</h3>
-        <div className="space-y-3">
-          {data.adjustmentPatterns.map((pattern) => {
-            const isUnder = pattern.direction === 'underestimates'
             return (
-              <div key={pattern.id} className="flex items-start gap-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/80">
-                <div className={`shrink-0 mt-0.5 rounded-md px-2 py-1 text-xs font-bold tabular-nums ${
-                  isUnder
-                    ? 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-400'
-                    : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'
-                }`}>
-                  {pattern.magnitude}x
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{pattern.pattern}</p>
-                    <span className={`text-xs ${isUnder ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                      {isUnder ? 'underestimates' : 'overestimates'}
-                    </span>
+              <div key={point.month} className="flex-1 flex flex-col items-center gap-1 group relative">
+                {/* Tooltip */}
+                <div className="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none">
+                  <div className="px-2 py-1 rounded-md bg-slate-900 dark:bg-slate-700 text-white text-[10px] font-mono tabular-nums whitespace-nowrap shadow-lg">
+                    {Math.round(point.accuracy * 100)}% · {point.estimateCount} est
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{pattern.description}</p>
-                  <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 tabular-nums">{pattern.occurrences} occurrences</p>
                 </div>
+
+                {/* Bar */}
+                <div className="w-full flex justify-center" style={{ height: '138px' }}>
+                  <div className="w-full flex items-end h-full">
+                    <div
+                      className={`w-full rounded-t-md transition-colors ${
+                        isLast
+                          ? 'bg-indigo-500 dark:bg-indigo-400'
+                          : 'bg-indigo-200 dark:bg-indigo-900/60 group-hover:bg-indigo-300 dark:group-hover:bg-indigo-800/60'
+                      }`}
+                      style={{ height: `${Math.max(height, 8)}%` }}
+                    />
+                  </div>
+                </div>
+
+                {/* X-axis label */}
+                <span className="text-[9px] text-slate-400 font-mono">{monthLabel}</span>
               </div>
             )
           })}
         </div>
+      </div>
+    </div>
+  )
+}
+
+function AdjustmentRateChart({ data }: { data: AICalibrationData['adjustmentRateByCategory'] }) {
+  const maxRate = Math.max(...data.map((d) => d.adjustmentRate))
+
+  return (
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-5">
+      <h3 className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">
+        Adjustment Rate by Category
+      </h3>
+      <div className="space-y-3">
+        {data
+          .sort((a, b) => b.adjustmentRate - a.adjustmentRate)
+          .map((item) => (
+            <div key={item.category} className="group">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-300 capitalize">
+                  {item.category}
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className={`text-[10px] font-mono tabular-nums ${
+                    item.avgDelta < 0
+                      ? 'text-red-600 dark:text-red-400'
+                      : 'text-emerald-600 dark:text-emerald-400'
+                  }`}>
+                    {item.avgDelta > 0 ? '+' : ''}{Math.round(item.avgDelta * 100)}%
+                  </span>
+                  <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 tabular-nums w-10 text-right">
+                    {Math.round(item.adjustmentRate * 100)}%
+                  </span>
+                </div>
+              </div>
+              <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-indigo-500 dark:bg-indigo-400 transition-all duration-500"
+                  style={{ width: `${(item.adjustmentRate / maxRate) * 100}%` }}
+                />
+              </div>
+            </div>
+          ))}
+      </div>
+    </div>
+  )
+}
+
+function AdjustmentPatterns({ patterns }: { patterns: AICalibrationData['topAdjustmentPatterns'] }) {
+  return (
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-5">
+      <h3 className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">
+        Top Adjustment Patterns
+      </h3>
+      <div className="space-y-3">
+        {patterns.map((pattern) => (
+          <div
+            key={pattern.id}
+            className="flex items-start gap-3 px-3 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50"
+          >
+            <div className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
+              pattern.direction === 'under'
+                ? 'bg-red-100 dark:bg-red-950/40'
+                : 'bg-emerald-100 dark:bg-emerald-950/40'
+            }`}>
+              {pattern.direction === 'under' ? (
+                <ArrowDown className="w-3 h-3 text-red-600 dark:text-red-400" strokeWidth={2} />
+              ) : (
+                <ArrowUp className="w-3 h-3 text-emerald-600 dark:text-emerald-400" strokeWidth={2} />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                {pattern.pattern}
+              </p>
+              <div className="flex items-center gap-3 mt-1.5">
+                <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 capitalize">
+                  {pattern.category}
+                </span>
+                <span className={`text-[10px] font-bold tabular-nums ${
+                  pattern.direction === 'under'
+                    ? 'text-red-600 dark:text-red-400'
+                    : 'text-emerald-600 dark:text-emerald-400'
+                }`}>
+                  {pattern.avgMultiplier}x
+                </span>
+                <span className="text-[10px] text-slate-400 tabular-nums">
+                  {pattern.frequency} occurrences
+                </span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function AICalibrationTab({ data }: AICalibrationTabProps) {
+  return (
+    <div className="space-y-4">
+      <AccuracyChart dataPoints={data.accuracyOverTime} />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <AdjustmentRateChart data={data.adjustmentRateByCategory} />
+        <AdjustmentPatterns patterns={data.topAdjustmentPatterns} />
       </div>
     </div>
   )

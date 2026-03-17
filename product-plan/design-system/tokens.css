@@ -1,0 +1,13 @@
+/* Design Tokens for The Estimator */
+
+:root {
+  /* Colors — Tailwind palette names */
+  --color-primary: theme(colors.indigo);
+  --color-secondary: theme(colors.amber);
+  --color-neutral: theme(colors.slate);
+
+  /* Typography */
+  --font-heading: 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
