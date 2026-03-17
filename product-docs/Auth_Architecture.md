@@ -6,14 +6,15 @@ The Estimator uses **WorkOS AuthKit** for authentication, restricted to Ravn emp
 
 ### Key Decisions
 
-| Decision            | Choice                                 | Rationale                                                                 |
-| ------------------- | -------------------------------------- | ------------------------------------------------------------------------- |
-| Auth provider       | WorkOS AuthKit                         | Enterprise SSO support, managed UI, simple integration                    |
-| Session strategy    | Cookie-based sessions (WorkOS-managed) | Secure by default, no client-side token storage                           |
-| Authorization model | Role-based (RBAC)                      | Matches org structure: partner, senior_engineer, engineer, viewer         |
-| Token validation    | Server-side via WorkOS SDK             | API never trusts the client; every request validated                      |
-| Frontend SDK        | `@workos-inc/authkit-react`            | React bindings for AuthKit (provider, hooks)                              |
-| Backend SDK         | `@workos-inc/node`                     | Official WorkOS Node.js SDK, works with any Node backend including NestJS |
+| Decision            | Choice                                     | Rationale                                                                 |
+| ------------------- | ------------------------------------------ | ------------------------------------------------------------------------- |
+| Auth provider       | WorkOS AuthKit                             | Enterprise SSO support, managed UI, simple integration                    |
+| Session strategy    | Cookie-based sessions (WorkOS-managed)     | Secure by default, no client-side token storage                           |
+| Authorization model | Role-based (RBAC)                          | Matches org structure: partner, senior_engineer, engineer, viewer         |
+| Token validation    | Server-side via WorkOS SDK                 | API never trusts the client; every request validated                      |
+| Frontend auth state | Zustand store (`useAuthStore`)             | Lightweight, no provider wrapper, backed by `GET /auth/me`                |
+| SSO initiation      | Server-side redirect via `GET /auth/login` | No frontend SDK needed, browser redirects to WorkOS via API endpoint      |
+| Backend SDK         | `@workos-inc/node`                         | Official WorkOS Node.js SDK, works with any Node backend including NestJS |
 
 ---
 
@@ -23,7 +24,8 @@ The Estimator uses **WorkOS AuthKit** for authentication, restricted to Ravn emp
 graph TB
     subgraph Client ["React Frontend (Vercel)"]
         SPA[React App]
-        AuthProvider[WorkOS AuthKit Provider]
+        AuthStore[Zustand Auth Store]
+        SignInPage[Sign-In Page]
         ProtectedRoutes[Protected Routes]
     end
 
@@ -34,6 +36,8 @@ graph TB
     end
 
     subgraph API ["NestJS API (Railway/Render)"]
+        LoginEndpoint[GET /auth/login]
+        CallbackEndpoint[GET /auth/callback]
         AuthGuard[Auth Guard]
         RolesGuard[Roles Guard]
         AuthModule[Auth Module]
@@ -45,10 +49,12 @@ graph TB
         UsersTable[(users table)]
     end
 
-    SPA --> AuthProvider
-    AuthProvider -->|Redirect to login| AuthUI
-    AuthUI -->|Session cookie + redirect| AuthProvider
-    AuthProvider --> ProtectedRoutes
+    SPA --> AuthStore
+    SignInPage -->|window.location.href| LoginEndpoint
+    LoginEndpoint -->|302 redirect| AuthUI
+    AuthUI -->|Redirect with auth code| CallbackEndpoint
+    CallbackEndpoint -->|Set cookie + redirect| SPA
+    AuthStore -->|GET /auth/me| AuthGuard
 
     SPA -->|API requests with session cookie| AuthGuard
     AuthGuard -->|Validate session via WorkOS SDK| SessionMgmt
@@ -64,30 +70,33 @@ graph TB
 
 ### 1. Login Flow
 
-The user is redirected to WorkOS AuthKit's hosted login page. After successful authentication, WorkOS redirects back with an authorization code that is exchanged for a session.
+The user visits the sign-in page and clicks "Sign in with SSO". The browser navigates to `GET /auth/login`, which 302-redirects to WorkOS AuthKit. After successful authentication, WorkOS redirects to the callback endpoint which exchanges the code for a session.
 
 ```mermaid
 sequenceDiagram
     actor User
     participant React as React App
-    participant AuthKit as WorkOS AuthKit
     participant API as NestJS API
+    participant AuthKit as WorkOS AuthKit
     participant DB as PostgreSQL
 
     User->>React: Visits app (unauthenticated)
-    React->>React: AuthKit Provider checks session
-    React->>AuthKit: Redirect to AuthKit login page
+    React->>React: Zustand auth store calls GET /auth/me
+    API-->>React: 401 Unauthorized
+    React->>React: Redirect to /sign-in
+    User->>React: Clicks "Sign in with SSO"
+    React->>API: window.location.href → GET /auth/login
+    API->>AuthKit: 302 redirect to AuthKit login page
     User->>AuthKit: Enters credentials (email/SSO)
     AuthKit->>AuthKit: Authenticates user
-    AuthKit->>React: Redirect to callback URL with auth code
-    React->>API: GET /auth/callback?code=...
+    AuthKit->>API: Redirect to GET /auth/callback?code=...
     API->>AuthKit: Exchange code for user profile + session
-    AuthKit-->>API: { user, accessToken, refreshToken }
+    AuthKit-->>API: { user, sealedSession }
     API->>DB: Upsert user by workos_user_id
     DB-->>API: User record
     API->>API: Create HTTP-only session cookie
-    API-->>React: Set-Cookie + user profile
-    React->>React: Store user in app state, render dashboard
+    API-->>React: Set-Cookie + redirect to frontend
+    React->>React: Zustand fetches /auth/me, renders dashboard
 ```
 
 ### 2. Authenticated API Request
@@ -116,7 +125,7 @@ sequenceDiagram
         Controller-->>React: 200 OK + data
     else Session expired / invalid
         Guard-->>React: 401 Unauthorized
-        React->>React: Redirect to login
+        React->>React: Redirect to /sign-in
     end
 ```
 
@@ -154,7 +163,7 @@ sequenceDiagram
     API->>WorkOS: Revoke session
     API->>API: Clear session cookie
     API-->>React: 200 OK
-    React->>React: Clear app state, redirect to login
+    React->>React: Zustand clears state, redirect to /sign-in
 ```
 
 ---
@@ -199,19 +208,20 @@ async finalizeEstimate(@Param('id') id: string) { ... }
 
 ### Frontend (React)
 
-| Component         | Responsibility                                                            |
-| ----------------- | ------------------------------------------------------------------------- |
-| `AuthKitProvider` | Wraps app, manages auth state via `@workos-inc/authkit-react`             |
-| `useAuth()` hook  | Exposes `user`, `isAuthenticated`, `signIn()`, `signOut()`                |
-| `ProtectedRoute`  | TanStack Router guard that redirects unauthenticated users                |
-| API client        | Axios/fetch instance configured with `credentials: 'include'` for cookies |
+| Component                | Responsibility                                                               |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| `useAuthStore` (Zustand) | Manages auth state (`user`, `status`), exposes `fetchUser()` and `logout()`  |
+| `SignInScreen` page      | Standalone sign-in page at `/sign-in`, initiates SSO via `GET /auth/login`   |
+| `UserSignIn` component   | Presentational sign-in UI with branding, SSO button, error banner            |
+| `DashboardLayout`        | Calls `fetchUser()` on mount, redirects unauthenticated users to `/sign-in`  |
+| `apiClient`              | Fetch wrapper with `credentials: 'include'` for cross-origin session cookies |
 
 ### Backend (NestJS)
 
 | Component        | Responsibility                                                          |
 | ---------------- | ----------------------------------------------------------------------- |
 | `AuthModule`     | Registers auth guard, WorkOS SDK, and user service                      |
-| `AuthController` | Handles `/auth/callback`, `/auth/logout`, `/auth/me`                    |
+| `AuthController` | Handles `/auth/login`, `/auth/callback`, `/auth/logout`, `/auth/me`     |
 | `AuthGuard`      | Global guard — validates session cookie via WorkOS SDK on every request |
 | `RolesGuard`     | Route-level guard — checks user role against `@Roles()` decorator       |
 | `@CurrentUser()` | Parameter decorator to inject authenticated user into handlers          |
@@ -221,6 +231,7 @@ async finalizeEstimate(@Param('id') id: string) { ... }
 
 | Method | Path             | Description                                          | Auth          |
 | ------ | ---------------- | ---------------------------------------------------- | ------------- |
+| `GET`  | `/auth/login`    | 302 redirect to WorkOS AuthKit for SSO               | Public        |
 | `GET`  | `/auth/callback` | Handles WorkOS redirect, exchanges code, sets cookie | Public        |
 | `POST` | `/auth/logout`   | Revokes session, clears cookie                       | Authenticated |
 | `GET`  | `/auth/me`       | Returns current user profile and role                | Authenticated |
@@ -229,12 +240,13 @@ async finalizeEstimate(@Param('id') id: string) { ... }
 
 ## Environment Variables
 
-| Variable | Description |
-|----------|-------------|
-| `WORKOS_CLIENT_ID` | WorkOS Client ID (`client_...`) |
-| `WORKOS_API_KEY` | WorkOS API Secret Key (`sk_test_...` for dev) |
-| `WORKOS_REDIRECT_URI` | Callback URL (e.g. `http://localhost:3000/auth/callback`) |
-| `WORKOS_COOKIE_PASSWORD` | Password for cookie encryption (min 32 characters) |
+| Variable                 | Description                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| `WORKOS_CLIENT_ID`       | WorkOS Client ID (`client_...`)                                                 |
+| `WORKOS_API_KEY`         | WorkOS API Secret Key (`sk_test_...` for dev)                                   |
+| `WORKOS_REDIRECT_URI`    | Callback URL (e.g. `http://localhost:3000/auth/callback`)                       |
+| `WORKOS_COOKIE_PASSWORD` | Password for cookie encryption (min 32 characters)                              |
+| `VITE_API_URL`           | Frontend env var pointing to API base URL (defaults to `http://localhost:3000`) |
 
 ---
 
