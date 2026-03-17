@@ -18,6 +18,7 @@ A proper estimate requires 4-8 hours of senior engineer time reading PRDs, break
 Estimation requires years of pattern recognition with no structured learning path. The Estimator lets juniors practice by comparing their estimates to senior reviews and studying the reasoning behind adjustments.
 
 ## Key Features
+- SSO sign-in via WorkOS AuthKit with role-based access (partner, senior engineer, engineer, viewer)
 - PRD ingestion via upload, paste, or URL with AI-powered parsing and feature extraction
 - AI first-pass estimation with complexity ratings, hour ranges, confidence levels, and assumptions
 - Team composition and risk assessment recommendations

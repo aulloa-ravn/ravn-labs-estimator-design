@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "models": {
+      "signInState": "Represents the current state of the sign-in page — whether idle, loading (SSO redirect in progress), or showing an error from a failed attempt.",
+      "signInError": "An error returned from a failed SSO attempt, containing a code, user-facing message, and optional description."
+    },
+    "relationships": [
+      "signInState contains at most one signInError when status is 'error'"
+    ]
+  },
+  "branding": {
+    "productName": "The Estimator",
+    "byLine": "by Ravn",
+    "tagline": "AI-powered project estimation that learns from every engagement.",
+    "subtitle": "Sign in with your Ravn account to access project estimates, historical data, and calibration insights."
+  },
+  "defaultState": {
+    "status": "idle",
+    "error": null
+  },
+  "loadingState": {
+    "status": "loading",
+    "error": null
+  },
+  "errorStates": [
+    {
+      "status": "error",
+      "error": {
+        "code": "sso_failed",
+        "message": "Sign-in failed",
+        "description": "We couldn't complete the SSO authentication. Please try again or contact your administrator."
+      }
+    },
+    {
+      "status": "error",
+      "error": {
+        "code": "unauthorized",
+        "message": "Access denied",
+        "description": "Your account is not authorized to access The Estimator. Contact a Ravn partner to request access."
+      }
+    },
+    {
+      "status": "error",
+      "error": {
+        "code": "session_expired",
+        "message": "Session expired",
+        "description": "Your session has expired. Please sign in again to continue."
+      }
+    },
+    {
+      "status": "error",
+      "error": {
+        "code": "network_error",
+        "message": "Connection error",
+        "description": "Unable to reach the authentication server. Check your internet connection and try again."
+      }
+    }
+  ]
+}
