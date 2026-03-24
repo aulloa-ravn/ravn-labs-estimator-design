@@ -16,8 +16,6 @@ export type FeatureCategory = 'core' | 'supporting' | 'infrastructure'
 /** Estimate status at this stage */
 export type EstimateStatus = 'ai_generated' | 'in_review'
 
-/** Impact level for clarification questions */
-export type ImpactLevel = 'high' | 'medium' | 'low'
 
 // --- Data Interfaces ---
 
@@ -93,7 +91,6 @@ export interface ClarificationQuestion {
   id: string
   question: string
   context: string
-  impactLevel: ImpactLevel
 }
 
 // --- Component Props ---

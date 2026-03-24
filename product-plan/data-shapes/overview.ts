@@ -35,6 +35,59 @@ export interface Branding {
 }
 
 // -----------------------------------------------------------------------------
+// From: sections/estimate-list
+// -----------------------------------------------------------------------------
+
+export type ListEstimateStatus =
+  | "draft"
+  | "ai_generated"
+  | "in_review"
+  | "finalized"
+  | "archived"
+
+export type ConfidenceLevel = "high" | "medium" | "low"
+
+export type UserRole = "partner" | "senior_engineer" | "engineer" | "viewer"
+
+export interface UserSummary {
+  id: string
+  name: string
+  role: UserRole
+}
+
+export interface ListEstimate {
+  id: string
+  title: string
+  clientName: string | null
+  status: ListEstimateStatus
+  totalHoursLow: number | null
+  totalHoursLikely: number | null
+  totalHoursHigh: number | null
+  overallConfidence: ConfidenceLevel | null
+  featureCount: number
+  riskCount: number
+  createdBy: UserSummary
+  reviewer: UserSummary | null
+  createdAt: string
+  updatedAt: string
+  reviewedAt: string | null
+}
+
+export interface EstimateStatusCounts {
+  draft: number
+  ai_generated: number
+  in_review: number
+  finalized: number
+  archived: number
+}
+
+export interface EstimateStats {
+  totalEstimates: number
+  byStatus: EstimateStatusCounts
+  averageAccuracy: number
+}
+
+// -----------------------------------------------------------------------------
 // From: sections/prd-ingestion
 // -----------------------------------------------------------------------------
 
@@ -122,9 +175,6 @@ export type FeatureCategory = 'core' | 'supporting' | 'infrastructure'
 /** Estimate status at this stage */
 export type EstimateStatus = 'ai_generated' | 'in_review'
 
-/** Impact level for clarification questions */
-export type ImpactLevel = 'high' | 'medium' | 'low'
-
 export interface Estimate {
   id: string
   title: string
@@ -197,7 +247,6 @@ export interface ClarificationQuestion {
   id: string
   question: string
   context: string
-  impactLevel: ImpactLevel
 }
 
 // -----------------------------------------------------------------------------

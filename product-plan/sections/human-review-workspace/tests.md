@@ -4,7 +4,7 @@ These test specs are **framework-agnostic**. Adapt them to your testing setup.
 
 ## Overview
 
-The Human Review Workspace enables feature-by-feature review of AI estimates with mandatory reasoning for changes. Key flows: accepting features, adjusting estimates, splitting features, removing features, and finalizing the review.
+The Human Review Workspace enables feature-by-feature review of AI estimates with mandatory reasoning for changes. Key flows: accepting features, adjusting estimates, splitting features, removing features, finalizing with confirmation modal, and estimate-level editing (risks, team, confidence, notes).
 
 ---
 
@@ -22,7 +22,7 @@ The Human Review Workspace enables feature-by-feature review of AI estimates wit
 - [ ] Feature marked as accepted (green badge shows "Accepted")
 - [ ] No reasoning required for acceptance
 - [ ] Progress bar updates (e.g., "1/8 reviewed")
-- [ ] Auto-advances to next feature
+- [ ] onAcceptFeature callback fires with the feature ID
 
 ### Flow 2: Adjust a Feature
 
@@ -43,7 +43,7 @@ The Human Review Workspace enables feature-by-feature review of AI estimates wit
 - [ ] Hour inputs accept numeric values
 - [ ] "Save Adjustment" is disabled until reasoning is provided
 - [ ] Feature shows "Adjusted" badge after saving
-- [ ] Human values displayed below AI values
+- [ ] Human values displayed below AI values in amber highlight
 
 #### Failure Path: No Reasoning
 
@@ -54,7 +54,7 @@ The Human Review Workspace enables feature-by-feature review of AI estimates wit
 
 **Expected Results:**
 - [ ] "Save Adjustment" button is disabled
-- [ ] Reasoning field indicated as required
+- [ ] Reasoning field indicated as required (red asterisk)
 
 ### Flow 3: Remove a Feature
 
@@ -71,8 +71,9 @@ The Human Review Workspace enables feature-by-feature review of AI estimates wit
 - [ ] Reasoning is mandatory
 - [ ] Feature marked as "Removed" with red badge
 - [ ] Feature hours excluded from total
+- [ ] onRemoveFeature callback fires with feature ID and reasoning
 
-### Flow 4: Finalize the Review
+### Flow 4: Finalize the Review with Confirmation Modal
 
 **Scenario:** All features reviewed, reviewer finalizes
 
@@ -80,26 +81,46 @@ The Human Review Workspace enables feature-by-feature review of AI estimates wit
 - All features have been reviewed (reviewedCount === features.length)
 
 **Steps:**
-1. All features reviewed — estimate-level section appears
-2. Reviewer sees delta summary (AI total vs. human total)
-3. Reviewer sets overall confidence to "Medium"
-4. Reviewer adds context notes
-5. Reviewer clicks "Finalize"
+1. All features reviewed — estimate-level section appears with delta summary
+2. Reviewer sets overall confidence to "Medium"
+3. Reviewer adds context notes
+4. Reviewer clicks "Finalize" button
+5. Confirmation modal appears showing:
+   - "Finalize Estimate" heading
+   - Warning that the estimate will be locked and cannot be edited
+   - Delta summary: AI Total, Your Total, Delta
+6. Reviewer clicks "Confirm & Finalize"
 
 **Expected Results:**
 - [ ] Estimate-level section visible only after all features reviewed
-- [ ] Delta summary shows correct hour difference
-- [ ] Confidence selector highlights selected level
-- [ ] Context notes textarea saves input
-- [ ] "Finalize" button triggers onFinalize callback
+- [ ] Delta summary shows correct hour difference (AI total vs. human total)
+- [ ] "Finalize" button opens a confirmation modal (does NOT immediately finalize)
+- [ ] Modal shows AI Total, Your Total, and Delta with correct values
+- [ ] Modal has "Cancel" button to dismiss without finalizing
+- [ ] Modal has "Confirm & Finalize" button to proceed
+- [ ] Clicking "Confirm & Finalize" triggers onFinalize callback
+- [ ] Clicking "Cancel" or the X button closes the modal without finalizing
+- [ ] Clicking the backdrop overlay closes the modal
 
 #### Failure Path: Incomplete Review
 
 **Setup:** Not all features have been reviewed
 
 **Expected Results:**
-- [ ] "Finalize" button is disabled (grayed out)
-- [ ] Estimate-level section may not be visible
+- [ ] "Finalize" button is disabled (grayed out, opacity reduced)
+- [ ] Button shows disabled cursor
+
+### Flow 5: Save Progress
+
+**Scenario:** Reviewer saves partial work
+
+**Steps:**
+1. Reviewer has reviewed some but not all features
+2. Reviewer clicks "Save Progress"
+
+**Expected Results:**
+- [ ] onSaveProgress callback fires
+- [ ] "Save Progress" button is always available regardless of review state
 
 ---
 
@@ -110,7 +131,7 @@ The Human Review Workspace enables feature-by-feature review of AI estimates wit
 **Setup:** currentFeatureIndex = 0, reviewedCount = 0
 
 **Expected Results:**
-- [ ] Progress bar shows "0/N reviewed"
+- [ ] Progress bar shows "0 of N reviewed"
 - [ ] Previous button is disabled
 - [ ] Next button is enabled (if more than 1 feature)
 - [ ] No features show review badges yet
@@ -120,10 +141,12 @@ The Human Review Workspace enables feature-by-feature review of AI estimates wit
 ## Component Interaction Tests
 
 ### ReviewProgressBar
-- [ ] Shows correct count (e.g., "3/8 reviewed")
-- [ ] Visual progress updates proportionally
-- [ ] Clickable feature indicators for navigation
-- [ ] Reviewed features show different styling
+- [ ] Shows correct count (e.g., "3 of 8 reviewed")
+- [ ] Visual progress bar updates proportionally
+- [ ] Percentage displayed (e.g., "38%")
+- [ ] Feature dots are clickable for navigation
+- [ ] Reviewed features show action-specific colors (accept=green, adjust=amber, split=violet, remove=red)
+- [ ] Current feature has ring highlight with scale effect
 
 ### FeatureReviewCard
 - [ ] Displays feature name, description, category
@@ -131,18 +154,29 @@ The Human Review Workspace enables feature-by-feature review of AI estimates wit
 - [ ] Prev/Next navigation buttons work
 - [ ] Shows "X / N" feature counter
 - [ ] Action buttons: Accept, Adjust, Split, Remove
-- [ ] Only one action form open at a time
+- [ ] Only one action form open at a time (toggling one closes others)
+- [ ] Collapsible "Assumptions & Dependencies" section
+
+### Finalize Modal
+- [ ] Appears as a centered modal with backdrop overlay
+- [ ] Shows indigo CheckCircle2 icon and "Finalize Estimate" heading
+- [ ] Warning text explains the estimate will be locked
+- [ ] Grid shows AI Total, Your Total, and Delta values
+- [ ] Delta is color-coded (amber for positive, green for negative)
+- [ ] "Cancel" and "Confirm & Finalize" buttons in the footer
+- [ ] X button in top-right corner to dismiss
 
 ---
 
 ## Edge Cases
 
 - [ ] Single feature estimate (1/1) — prev and next both disabled
-- [ ] Navigating back to an already-reviewed feature shows its status
+- [ ] Navigating back to an already-reviewed feature shows its status and review data
 - [ ] Very long reasoning text wraps properly
 - [ ] Rapid clicking Accept doesn't skip features
-- [ ] Delta summary handles negative deltas (human < AI)
-- [ ] Split feature with 0 sub-features is prevented
+- [ ] Delta summary handles negative deltas (human < AI) with green color
+- [ ] Delta of zero shows neutral color
+- [ ] Modal can be dismissed by clicking backdrop, X button, or Cancel button
 
 ---
 
@@ -150,9 +184,10 @@ The Human Review Workspace enables feature-by-feature review of AI estimates wit
 
 - [ ] Action buttons are keyboard accessible
 - [ ] Form fields have associated labels
-- [ ] Required fields are marked with aria-required
+- [ ] Required fields are marked with red asterisk
 - [ ] Focus moves to the form when an action is selected
-- [ ] Error states are announced to screen readers
+- [ ] Modal traps focus when open
+- [ ] Escape key closes the modal
 
 ---
 

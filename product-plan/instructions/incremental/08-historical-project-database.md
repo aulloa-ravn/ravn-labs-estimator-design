@@ -1,13 +1,14 @@
-# Milestone 7: Historical Project Database
+# Milestone 8: Historical Project Database
 
 > **Provide alongside:** `product-overview.md`
-> **Prerequisites:** Milestones 1–6 complete
+> **Prerequisites:** Milestones 1–7 complete
 
 ---
 
 ## About This Handoff
 
 **What you're receiving:**
+
 - Finished UI designs (React components with full styling)
 - Product requirements and user flow specifications
 - Design system tokens (colors, typography)
@@ -15,6 +16,7 @@
 - Test specs focused on user-facing behavior
 
 **Your job:**
+
 - Integrate these components into your application
 - Wire up callback props to your routing and business logic
 - Replace sample data with real data from your backend
@@ -33,6 +35,7 @@ Implement the Historical Project Database — a searchable archive of past Ravn 
 Users browse a sortable table of past projects with search, filtering, and detail views. Projects include estimated-vs-actual hours, tech stack, team composition, features built, lessons learned, and tags. This data feeds the comparable projects section in the AI Estimation Engine.
 
 **Key Functionality:**
+
 - Sortable project table with columns: name, client, tech stack, est. hours, actual hours, accuracy %, date
 - Search by name, client, or keyword
 - Filter by tags, tech stack, date range, and accuracy range
@@ -61,15 +64,15 @@ Key interfaces from `types.ts`:
 
 **Callback props:**
 
-| Callback | Triggered When |
-|----------|---------------|
-| `onSearch` | User types in search input |
-| `onFilter` | User changes any filter |
-| `onViewProject` | User clicks a project row |
-| `onAddProject` | User submits the add project form |
-| `onEditProject` | User submits the edit project form |
-| `onSort` | User clicks a sortable column header |
-| `onClearFilters` | User clicks "Clear All Filters" |
+| Callback         | Triggered When                       |
+| ---------------- | ------------------------------------ |
+| `onSearch`       | User types in search input           |
+| `onFilter`       | User changes any filter              |
+| `onViewProject`  | User clicks a project row            |
+| `onAddProject`   | User submits the add project form    |
+| `onEditProject`  | User submits the edit project form   |
+| `onSort`         | User clicks a sortable column header |
+| `onClearFilters` | User clicks "Clear All Filters"      |
 
 ## Expected User Flows
 
