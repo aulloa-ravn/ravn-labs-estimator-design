@@ -38,8 +38,6 @@ export default function PrdIngestionPreview() {
       onEditFeature={(id, updates) => console.log('Edit feature:', id, updates)}
       onAddFeature={() => console.log('Add feature')}
       onRemoveFeature={(id) => console.log('Remove feature:', id)}
-      onAddAmbiguity={() => console.log('Add ambiguity')}
-      onRemoveAmbiguity={(id) => console.log('Remove ambiguity:', id)}
       onProceedToEstimation={() => console.log('Proceed to estimation')}
       onSaveAsDraft={() => console.log('Save as draft')}
       onStepChange={(step) => {
