@@ -10,7 +10,7 @@ The Human Review Workspace is where an estimator reviews and adjusts the AI-gene
 - Every action except Accept requires a mandatory reasoning note explaining the change
 - A progress bar at the top shows X/N features reviewed; the "Finalize" button enables once all features are reviewed
 - After completing feature review, the reviewer can edit risks (add/remove/modify), adjust team recommendation, set overall estimate confidence, and add free-text context notes
-- Clicking "Finalize" locks the estimate, records all changes with reasoning, and transitions to the Estimate Output section
+- Clicking "Finalize" shows a confirmation modal (since it locks the estimate); confirming records all changes with reasoning and transitions to the Estimate Output section
 - Reviewer can "Save Progress" at any time and return later to continue the review
 
 ## UI Requirements

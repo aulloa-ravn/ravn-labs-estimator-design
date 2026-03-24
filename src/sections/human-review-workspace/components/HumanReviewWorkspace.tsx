@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import type { HumanReviewWorkspaceProps } from '@/../product/sections/human-review-workspace/types'
 import { ReviewProgressBar } from './ReviewProgressBar'
 import { FeatureReviewCard } from './FeatureReviewCard'
-import { ArrowLeft, Save, CheckCircle2, AlertTriangle, Users, MessageSquare, Shield } from 'lucide-react'
+import { ArrowLeft, Save, CheckCircle2, AlertTriangle, Users, MessageSquare, Shield, X } from 'lucide-react'
 
 export function HumanReviewWorkspace({
   estimate,
@@ -27,6 +28,7 @@ export function HumanReviewWorkspace({
   onFinalize,
   onBack,
 }: HumanReviewWorkspaceProps) {
+  const [showFinalizeModal, setShowFinalizeModal] = useState(false)
   const currentFeature = features[currentFeatureIndex]
   const allReviewed = reviewedCount >= features.length
   const totalAiLikely = features.reduce((s, f) => s + f.aiHoursLikely, 0)
@@ -274,7 +276,7 @@ export function HumanReviewWorkspace({
               Save Progress
             </button>
             <button
-              onClick={onFinalize}
+              onClick={() => setShowFinalizeModal(true)}
               disabled={!allReviewed}
               className="inline-flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
@@ -284,6 +286,72 @@ export function HumanReviewWorkspace({
           </div>
         </div>
       </div>
+
+      {/* Finalize confirmation modal */}
+      {showFinalizeModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setShowFinalizeModal(false)} />
+          <div className="relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-md w-full mx-4 p-6">
+            <button
+              onClick={() => setShowFinalizeModal(false)}
+              className="absolute top-4 right-4 p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+            >
+              <X className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 flex items-center justify-center">
+                <CheckCircle2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" strokeWidth={1.5} />
+              </div>
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                Finalize Estimate
+              </h3>
+            </div>
+
+            <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">
+              This will lock the estimate and record all your changes. Once finalized, the estimate cannot be edited.
+            </p>
+
+            <div className="rounded-lg bg-slate-50 dark:bg-slate-800/40 p-3 mb-5">
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div>
+                  <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase">AI Total</span>
+                  <p className="text-sm font-semibold font-mono text-slate-900 dark:text-slate-100">{totalAiLikely}h</p>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase">Your Total</span>
+                  <p className="text-sm font-semibold font-mono text-indigo-600 dark:text-indigo-400">{totalHumanLikely}h</p>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase">Delta</span>
+                  <p className={`text-sm font-semibold font-mono ${hoursDelta > 0 ? 'text-amber-600 dark:text-amber-400' : hoursDelta < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-400'}`}>
+                    {hoursDelta > 0 ? '+' : ''}{hoursDelta}h
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowFinalizeModal(false)}
+                className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  setShowFinalizeModal(false)
+                  onFinalize?.()
+                }}
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 transition-colors"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2} />
+                Confirm & Finalize
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
