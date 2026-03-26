@@ -280,6 +280,11 @@ export function EstimateTable({
               </th>
               <th className="text-left px-4 py-3">
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Type
+                </span>
+              </th>
+              <th className="text-left px-4 py-3">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Status
                 </span>
               </th>
@@ -343,6 +348,15 @@ export function EstimateTable({
                         </span>
                       )}
                     </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    {estimate.projectType ? (
+                      <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-400 capitalize">
+                        {estimate.projectType.replace('_', ' ')}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-slate-400 dark:text-slate-600">—</span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <span

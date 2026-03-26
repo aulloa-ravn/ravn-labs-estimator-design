@@ -7,6 +7,8 @@ export type EstimateStatus =
 
 export type ConfidenceLevel = "high" | "medium" | "low";
 
+export type ProjectType = "web_app" | "mobile_app" | "api" | "data_pipeline" | "integration" | "other";
+
 export type UserRole = "partner" | "senior_engineer" | "engineer" | "viewer";
 
 export interface UserSummary {
@@ -19,6 +21,7 @@ export interface Estimate {
   id: string;
   title: string;
   clientName: string | null;
+  projectType: ProjectType | null;
   status: EstimateStatus;
   totalHoursLow: number | null;
   totalHoursLikely: number | null;
@@ -66,6 +69,7 @@ export interface EstimateListProps {
   onFilterChange?: (filters: {
     status?: EstimateStatus;
     reviewer?: string;
+    projectType?: ProjectType;
     search?: string;
     dateRange?: { from: string; to: string };
   }) => void;
