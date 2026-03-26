@@ -1,15 +1,18 @@
-import { useState, useEffect } from 'react'
-import type { HistoricalProject } from '../types'
-import { X, Plus, Trash2 } from 'lucide-react'
+import { useState, useEffect } from "react";
+import type {
+  HistoricalProject,
+  ProjectType,
+} from "../types";
+import { X, Plus, Trash2 } from "lucide-react";
 
 interface ProjectFormModalProps {
-  isOpen: boolean
-  project?: HistoricalProject | null
-  availableTags: string[]
-  availableTechStack: string[]
-  onClose: () => void
-  onSave?: (data: Omit<HistoricalProject, 'id' | 'accuracyRatio'>) => void
-  onUpdate?: (projectId: string, updates: Partial<HistoricalProject>) => void
+  isOpen: boolean;
+  project?: HistoricalProject | null;
+  availableTags: string[];
+  availableTechStack: string[];
+  onClose: () => void;
+  onSave?: (data: Omit<HistoricalProject, "id" | "accuracyRatio">) => void;
+  onUpdate?: (projectId: string, updates: Partial<HistoricalProject>) => void;
 }
 
 function TagInput({
@@ -18,26 +21,26 @@ function TagInput({
   suggestions,
   onChange,
 }: {
-  label: string
-  value: string[]
-  suggestions: string[]
-  onChange: (val: string[]) => void
+  label: string;
+  value: string[];
+  suggestions: string[];
+  onChange: (val: string[]) => void;
 }) {
-  const [inputValue, setInputValue] = useState('')
-  const [showSuggestions, setShowSuggestions] = useState(false)
+  const [inputValue, setInputValue] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
   const filtered = suggestions.filter(
     (s) =>
-      s.toLowerCase().includes(inputValue.toLowerCase()) && !value.includes(s)
-  )
+      s.toLowerCase().includes(inputValue.toLowerCase()) && !value.includes(s),
+  );
 
   const addTag = (tag: string) => {
     if (!value.includes(tag)) {
-      onChange([...value, tag])
+      onChange([...value, tag]);
     }
-    setInputValue('')
-    setShowSuggestions(false)
-  }
+    setInputValue("");
+    setShowSuggestions(false);
+  };
 
   return (
     <div>
@@ -66,14 +69,14 @@ function TagInput({
             type="text"
             value={inputValue}
             onChange={(e) => {
-              setInputValue(e.target.value)
-              setShowSuggestions(true)
+              setInputValue(e.target.value);
+              setShowSuggestions(true);
             }}
             onFocus={() => setShowSuggestions(true)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && inputValue.trim()) {
-                e.preventDefault()
-                addTag(inputValue.trim())
+              if (e.key === "Enter" && inputValue.trim()) {
+                e.preventDefault();
+                addTag(inputValue.trim());
               }
             }}
             placeholder={`Add ${label.toLowerCase()}…`}
@@ -95,7 +98,7 @@ function TagInput({
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 export function ProjectFormModal({
@@ -107,66 +110,73 @@ export function ProjectFormModal({
   onSave,
   onUpdate,
 }: ProjectFormModalProps) {
-  const isEdit = !!project
+  const isEdit = !!project;
 
-  const [name, setName] = useState('')
-  const [clientName, setClientName] = useState('')
-  const [description, setDescription] = useState('')
-  const [techStack, setTechStack] = useState<string[]>([])
-  const [estimatedHours, setEstimatedHours] = useState('')
-  const [actualHours, setActualHours] = useState('')
-  const [teamSize, setTeamSize] = useState('')
-  const [roleMix, setRoleMix] = useState<Array<{ role: string; count: string }>>([
-    { role: '', count: '' },
-  ])
-  const [features, setFeatures] = useState<string[]>([''])
-  const [challenges, setChallenges] = useState('')
-  const [lessonsLearned, setLessonsLearned] = useState('')
-  const [tags, setTags] = useState<string[]>([])
-  const [completedAt, setCompletedAt] = useState('')
+  const [name, setName] = useState("");
+  const [clientName, setClientName] = useState("");
+  const [projectType, setProjectType] = useState<ProjectType>("web_app");
+  const [description, setDescription] = useState("");
+  const [techStack, setTechStack] = useState<string[]>([]);
+  const [estimatedHours, setEstimatedHours] = useState("");
+  const [actualHours, setActualHours] = useState("");
+  const [teamSize, setTeamSize] = useState("");
+  const [roleMix, setRoleMix] = useState<
+    Array<{ role: string; count: string }>
+  >([{ role: "", count: "" }]);
+  const [features, setFeatures] = useState<string[]>([""]);
+  const [challenges, setChallenges] = useState("");
+  const [lessonsLearned, setLessonsLearned] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setCompletedAt] = useState("");
 
   useEffect(() => {
     if (project) {
-      setName(project.name)
-      setClientName(project.clientName)
-      setDescription(project.description)
-      setTechStack(project.techStack)
-      setEstimatedHours(String(project.estimatedHours))
-      setActualHours(String(project.actualHours))
-      setTeamSize(String(project.teamSize))
+      setName(project.name);
+      setClientName(project.clientName);
+      setProjectType(project.projectType);
+      setDescription(project.description);
+      setTechStack(project.techStack);
+      setEstimatedHours(String(project.estimatedHours));
+      setActualHours(String(project.actualHours));
+      setTeamSize(String(project.teamSize));
       setRoleMix(
         Object.entries(project.roleMix).map(([role, count]) => ({
           role,
           count: String(count),
-        }))
-      )
-      setFeatures(project.features.map((f) => f.name))
-      setChallenges(project.challenges)
-      setLessonsLearned(project.lessonsLearned)
-      setTags(project.tags)
-      setCompletedAt(project.completedAt)
+        })),
+      );
+      setFeatures(project.features.map((f) => f.name));
+      setChallenges(project.challenges);
+      setLessonsLearned(project.lessonsLearned);
+      setTags(project.tags);
+      setStartDate(project.startDate);
+      setCompletedAt(project.endDate ?? "");
     } else {
-      setName('')
-      setClientName('')
-      setDescription('')
-      setTechStack([])
-      setEstimatedHours('')
-      setActualHours('')
-      setTeamSize('')
-      setRoleMix([{ role: '', count: '' }])
-      setFeatures([''])
-      setChallenges('')
-      setLessonsLearned('')
-      setTags([])
-      setCompletedAt('')
+      setName("");
+      setClientName("");
+      setProjectType("web_app");
+      setDescription("");
+      setTechStack([]);
+      setEstimatedHours("");
+      setActualHours("");
+      setTeamSize("");
+      setRoleMix([{ role: "", count: "" }]);
+      setFeatures([""]);
+      setChallenges("");
+      setLessonsLearned("");
+      setTags([]);
+      setStartDate("");
+      setCompletedAt("");
     }
-  }, [project, isOpen])
+  }, [project, isOpen]);
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     const data = {
       name,
       clientName,
+      projectType,
       description,
       techStack,
       estimatedHours: Number(estimatedHours),
@@ -175,7 +185,7 @@ export function ProjectFormModal({
       roleMix: Object.fromEntries(
         roleMix
           .filter((r) => r.role && r.count)
-          .map((r) => [r.role, Number(r.count)])
+          .map((r) => [r.role, Number(r.count)]),
       ),
       features: features
         .filter((f) => f.trim())
@@ -183,19 +193,20 @@ export function ProjectFormModal({
       challenges,
       lessonsLearned,
       tags,
-      completedAt,
-      createdAt: project?.createdAt ?? new Date().toISOString().split('T')[0],
-    }
+      startDate,
+      endDate,
+      createdAt: project?.createdAt ?? new Date().toISOString().split("T")[0],
+    };
 
     if (isEdit && project) {
-      onUpdate?.(project.id, data)
+      onUpdate?.(project.id, data);
     } else {
-      onSave?.(data)
+      onSave?.(data);
     }
-    onClose()
-  }
+    onClose();
+  };
 
-  if (!isOpen) return null
+  if (!isOpen) return null;
 
   return (
     <>
@@ -214,7 +225,7 @@ export function ProjectFormModal({
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              {isEdit ? 'Edit Project' : 'Add Historical Project'}
+              {isEdit ? "Edit Project" : "Add Historical Project"}
             </h2>
             <button
               onClick={onClose}
@@ -225,7 +236,10 @@ export function ProjectFormModal({
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="px-6 py-5 space-y-5 max-h-[70vh] overflow-y-auto">
+          <form
+            onSubmit={handleSubmit}
+            className="px-6 py-5 space-y-5 max-h-[70vh] overflow-y-auto"
+          >
             {/* Project name & client */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -254,6 +268,25 @@ export function ProjectFormModal({
                   placeholder="e.g., Acme Corp"
                 />
               </div>
+            </div>
+
+            {/* Project Type */}
+            <div>
+              <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 block">
+                Project Type
+              </label>
+              <select
+                value={projectType}
+                onChange={(e) => setProjectType(e.target.value as ProjectType)}
+                className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 dark:focus:border-indigo-500 transition-colors"
+              >
+                <option value="web_app">Web App</option>
+                <option value="mobile_app">Mobile App</option>
+                <option value="api">API</option>
+                <option value="data_pipeline">Data Pipeline</option>
+                <option value="integration">Integration</option>
+                <option value="other">Other</option>
+              </select>
             </div>
 
             {/* Description */}
@@ -336,9 +369,9 @@ export function ProjectFormModal({
                       type="text"
                       value={rm.role}
                       onChange={(e) => {
-                        const updated = [...roleMix]
-                        updated[i] = { ...updated[i], role: e.target.value }
-                        setRoleMix(updated)
+                        const updated = [...roleMix];
+                        updated[i] = { ...updated[i], role: e.target.value };
+                        setRoleMix(updated);
                       }}
                       className="flex-1 px-3 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-colors"
                       placeholder="e.g., frontend"
@@ -347,9 +380,9 @@ export function ProjectFormModal({
                       type="number"
                       value={rm.count}
                       onChange={(e) => {
-                        const updated = [...roleMix]
-                        updated[i] = { ...updated[i], count: e.target.value }
-                        setRoleMix(updated)
+                        const updated = [...roleMix];
+                        updated[i] = { ...updated[i], count: e.target.value };
+                        setRoleMix(updated);
                       }}
                       min={1}
                       className="w-16 px-3 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-mono tabular-nums placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-colors"
@@ -358,7 +391,9 @@ export function ProjectFormModal({
                     {roleMix.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => setRoleMix(roleMix.filter((_, j) => j !== i))}
+                        onClick={() =>
+                          setRoleMix(roleMix.filter((_, j) => j !== i))
+                        }
                         className="p-1 text-slate-400 hover:text-red-500 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -368,7 +403,9 @@ export function ProjectFormModal({
                 ))}
                 <button
                   type="button"
-                  onClick={() => setRoleMix([...roleMix, { role: '', count: '' }])}
+                  onClick={() =>
+                    setRoleMix([...roleMix, { role: "", count: "" }])
+                  }
                   className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
                 >
                   <Plus className="w-3 h-3" strokeWidth={2} />
@@ -392,9 +429,9 @@ export function ProjectFormModal({
                       type="text"
                       value={f}
                       onChange={(e) => {
-                        const updated = [...features]
-                        updated[i] = e.target.value
-                        setFeatures(updated)
+                        const updated = [...features];
+                        updated[i] = e.target.value;
+                        setFeatures(updated);
                       }}
                       className="flex-1 px-3 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-colors"
                       placeholder="Feature name"
@@ -402,7 +439,9 @@ export function ProjectFormModal({
                     {features.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => setFeatures(features.filter((_, j) => j !== i))}
+                        onClick={() =>
+                          setFeatures(features.filter((_, j) => j !== i))
+                        }
                         className="p-1 text-slate-400 hover:text-red-500 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -412,7 +451,7 @@ export function ProjectFormModal({
                 ))}
                 <button
                   type="button"
-                  onClick={() => setFeatures([...features, ''])}
+                  onClick={() => setFeatures([...features, ""])}
                   className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
                 >
                   <Plus className="w-3 h-3" strokeWidth={2} />
@@ -457,18 +496,32 @@ export function ProjectFormModal({
               onChange={setTags}
             />
 
-            {/* Completion date */}
-            <div className="max-w-xs">
-              <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 block">
-                Completion Date
-              </label>
-              <input
-                type="date"
-                value={completedAt}
-                onChange={(e) => setCompletedAt(e.target.value)}
-                required
-                className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 dark:focus:border-indigo-500 transition-colors"
-              />
+            {/* Dates */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 block">
+                  Start Date
+                </label>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  required
+                  className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 dark:focus:border-indigo-500 transition-colors"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 block">
+                  End Date
+                </label>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setCompletedAt(e.target.value)}
+                  required
+                  className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 dark:focus:border-indigo-500 transition-colors"
+                />
+              </div>
             </div>
           </form>
 
@@ -485,11 +538,11 @@ export function ProjectFormModal({
               onClick={handleSubmit}
               className="px-5 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 transition-colors"
             >
-              {isEdit ? 'Save Changes' : 'Add Project'}
+              {isEdit ? "Save Changes" : "Add Project"}
             </button>
           </div>
         </div>
       </div>
     </>
-  )
+  );
 }

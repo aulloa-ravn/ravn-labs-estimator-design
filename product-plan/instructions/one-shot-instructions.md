@@ -5,6 +5,7 @@
 ## About This Handoff
 
 **What you're receiving:**
+
 - Finished UI designs (React components with full styling)
 - Product requirements and user flow specifications
 - Design system tokens (colors, typography)
@@ -12,6 +13,7 @@
 - Test specs focused on user-facing behavior
 
 **Your job:**
+
 - Integrate these components into your application
 - Wire up callback props to your routing and business logic
 - Replace sample data with real data from your backend
@@ -21,17 +23,17 @@ The components are props-based — they accept data and fire callbacks. How you 
 
 ---
 
-## Implementation Sequence
+## Implementation Order
 
-1. Shell — Design tokens and application chrome
-2. User Sign In — WorkOS AuthKit SSO
-3. Estimate List — Central hub for all estimates
-4. PRD Ingestion — Step wizard with AI parsing
-5. AI Estimation Engine — Processing screen and progressive estimate generation
-6. Human Review Workspace — Feature-by-feature review with finalize modal
-7. Estimate Output — Internal and client-facing views with PDF export
-8. Historical Project Database — Searchable archive of past projects
-9. Calibration Dashboard — Accuracy tracking and AI learnings
+1. **Shell** — Design tokens and application shell (navigation, layout)
+2. **User Sign In** — Standalone SSO sign-in page
+3. **Estimate List** — Central hub for browsing and managing estimates
+4. **PRD Ingestion** — Guided wizard for creating estimates from PRDs
+5. **AI Estimation Engine** — AI-powered estimate generation with processing screen
+6. **Human Review Workspace** — Feature-by-feature review with mandatory reasoning
+7. **Estimate Output** — Internal and client-facing views with PDF export
+8. **Historical Project Database** — Searchable archive of past projects
+9. **Calibration Dashboard** — Accuracy tracking and AI learning insights
 
 ---
 
@@ -45,6 +47,7 @@ The components are props-based — they accept data and fire callbacks. How you 
 ## About This Handoff
 
 **What you're receiving:**
+
 - Finished UI designs (React components with full styling)
 - Product requirements and user flow specifications
 - Design system tokens (colors, typography)
@@ -52,6 +55,7 @@ The components are props-based — they accept data and fire callbacks. How you 
 - Test specs focused on user-facing behavior
 
 **Your job:**
+
 - Integrate these components into your application
 - Wire up callback props to your routing and business logic
 - Replace sample data with real data from your backend
@@ -88,16 +92,17 @@ Copy the shell components from `product-plan/shell/components/` to your project:
 
 **Wire Up Navigation:**
 
-| Nav Item | Route | Icon |
-|----------|-------|------|
-| New Estimate | /estimates/new | Plus |
-| Estimates | /estimates | FileText |
-| Projects | /projects | Database |
-| Calibration | /calibration | BarChart3 |
+| Nav Item     | Route          | Icon      |
+| ------------ | -------------- | --------- |
+| New Estimate | /estimates/new | Plus      |
+| Estimates    | /estimates     | FileText  |
+| Projects     | /projects      | Database  |
+| Calibration  | /calibration   | BarChart3 |
 
 **User Menu:**
 
 The user menu expects:
+
 - User name
 - Email (optional)
 - Role: partner, senior_engineer, engineer, or viewer
@@ -120,8 +125,6 @@ The user menu expects:
 - [ ] Sign-out action works
 - [ ] Responsive: sidebar collapses on tablet, hamburger menu on mobile
 
----
-
 # Milestone 2: User Sign In
 
 > **Provide alongside:** `product-overview.md`
@@ -132,6 +135,7 @@ The user menu expects:
 ## About This Handoff
 
 **What you're receiving:**
+
 - Finished UI designs (React components with full styling)
 - Product requirements and user flow specifications
 - Design system tokens (colors, typography)
@@ -139,6 +143,7 @@ The user menu expects:
 - Test specs focused on user-facing behavior
 
 **Your job:**
+
 - Integrate these components into your application
 - Wire up callback props to your routing and business logic
 - Replace sample data with real data from your backend
@@ -157,6 +162,7 @@ Implement the User Sign In page — the standalone authentication entry point fo
 The sign-in page is a standalone full-page layout (no app shell) with a branded split design. Users authenticate via WorkOS AuthKit SSO with a single button click. The page handles loading states during SSO redirect and displays inline error messages for failed or unauthorized sign-in attempts.
 
 **Key Functionality:**
+
 - Split layout: branded left panel with product tagline, clean right panel with sign-in form
 - Single "Sign in with SSO" button that initiates WorkOS AuthKit flow
 - Loading state while redirecting to SSO provider
@@ -180,11 +186,11 @@ See `types.ts` for full definitions. Key interfaces:
 
 **Callback props:**
 
-| Callback | Triggered When |
-|----------|---------------|
-| `onSignIn` | User clicks "Sign in with SSO" button |
-| `onDismissError` | User clicks X to dismiss the error banner |
-| `onRetry` | User clicks "Try again" link in the error banner |
+| Callback         | Triggered When                                   |
+| ---------------- | ------------------------------------------------ |
+| `onSignIn`       | User clicks "Sign in with SSO" button            |
+| `onDismissError` | User clicks X to dismiss the error banner        |
+| `onRetry`        | User clicks "Try again" link in the error banner |
 
 ## Expected User Flows
 
@@ -242,12 +248,33 @@ See `product-plan/sections/user-sign-in/tests.md` for UI behavior test specs.
 - [ ] Responsive: brand panel hidden on mobile (<768px)
 - [ ] Dark mode supported
 
----
-
 # Milestone 3: Estimate List
 
 > **Provide alongside:** `product-overview.md`
 > **Prerequisites:** Milestones 1-2 complete
+
+---
+
+## About This Handoff
+
+**What you're receiving:**
+
+- Finished UI designs (React components with full styling)
+- Product requirements and user flow specifications
+- Design system tokens (colors, typography)
+- Sample data showing the shape of data components expect
+- Test specs focused on user-facing behavior
+
+**Your job:**
+
+- Integrate these components into your application
+- Wire up callback props to your routing and business logic
+- Replace sample data with real data from your backend
+- Implement loading, error, and empty states
+
+The components are props-based — they accept data and fire callbacks. How you architect the backend, data layer, and business logic is up to you.
+
+---
 
 ## Goal
 
@@ -255,13 +282,17 @@ Implement the Estimate List — the central hub for browsing, filtering, and man
 
 ## Overview
 
-The Estimate List is the primary workspace users see after signing in. It displays a dense, filterable table of every estimate with summary stats at the top. Users can search, filter by status, sort columns, navigate to estimates, and perform management actions (assign reviewer, archive, delete).
+The Estimate List is the primary workspace users see after signing in. It displays a dense, filterable table of every estimate with summary stats at the top. Users can search, filter by status/estimator/type/date range, sort columns, navigate to estimates, and perform management actions (assign reviewer, archive, delete).
 
 **Key Functionality:**
+
 - Summary stats bar: total estimates, in-review count, average accuracy
-- Dense table with columns: project name, client, status, hours (likely), confidence, estimator, date created
+- Dense table with columns: project name, client, type, status, hours (likely), confidence, estimator, date created
 - Search by project name or client name
 - Filter by status (draft, ai_generated, in_review, finalized, archived)
+- Filter by assigned estimator (populated from unique reviewers)
+- Filter by project type (web_app, mobile_app, api, data_pipeline, integration, other)
+- Filter by date range (From/To date popover, 330px wide)
 - Sort by date created, project name, or total hours
 - Row actions via three-dot menu: Assign Estimator, Archive, Delete (with confirmation)
 - Status badges with color coding
@@ -274,28 +305,29 @@ Copy from `product-plan/sections/estimate-list/components/`:
 
 - `EstimateList.tsx` — Main page with stats, filter bar, and table orchestration
 - `EstimateTable.tsx` — Sortable table with status badges, confidence indicators, row actions, and mobile card layout
-- `EstimateFilterBar.tsx` — Search input and status dropdown filter with clear controls
+- `EstimateFilterBar.tsx` — Search input, Status dropdown, Estimator dropdown, Type dropdown, Date Range popover, and clear controls
 - `StatsBar.tsx` — Summary metric cards (total estimates, in review, average accuracy)
 
 ## Props Reference
 
 Key interfaces from `types.ts`:
 
-- `Estimate` — Full estimate record with title, client, status, hours, confidence, reviewer, dates
+- `Estimate` — Full estimate record with title, client, projectType, status, hours, confidence, reviewer, dates
+- `ProjectType` — Union type: "web_app" | "mobile_app" | "api" | "data_pipeline" | "integration" | "other"
 - `UserSummary` — User with id, name, and role
 - `EstimateStats` — Aggregate stats with total count, status counts, and average accuracy
 - `EstimateStatusCounts` — Count per status (draft, ai_generated, in_review, finalized, archived)
 
 **Callback props:**
 
-| Callback | Triggered When |
-|----------|---------------|
-| `onEstimateClick` | User clicks an estimate row to navigate |
-| `onAssignReviewer` | User assigns or reassigns a reviewer via row menu |
-| `onArchive` | User archives an estimate via row menu |
-| `onDelete` | User deletes an estimate (after confirmation in row menu) |
-| `onFilterChange` | Filters change (status, search, date range) |
-| `onSortChange` | Sort field or direction changes |
+| Callback           | Triggered When                                                    |
+| ------------------ | ----------------------------------------------------------------- |
+| `onEstimateClick`  | User clicks an estimate row to navigate                           |
+| `onAssignReviewer` | User assigns or reassigns a reviewer via row menu                 |
+| `onArchive`        | User archives an estimate via row menu                            |
+| `onDelete`         | User deletes an estimate (after confirmation in row menu)         |
+| `onFilterChange`   | Filters change (status, search, reviewer, projectType, dateRange) |
+| `onSortChange`     | Sort field or direction changes                                   |
 
 ## Expected User Flows
 
@@ -307,13 +339,14 @@ Key interfaces from `types.ts`:
 4. Table filters to matching estimates
 5. **Outcome:** Filtered list displayed with result count
 
-### Flow 2: Filter by Status
+### Flow 2: Filter by Status, Estimator, Type, and Date Range
 
-1. User clicks the "Status" dropdown
-2. User selects "In Review"
-3. Table filters to show only in_review estimates
-4. User clicks "Clear all" to reset
-5. **Outcome:** Filters applied and cleared correctly
+1. User clicks the "Status" dropdown and selects "In Review"
+2. User clicks the "Estimator" dropdown and selects a reviewer
+3. User clicks the "Type" dropdown and selects "Web App"
+4. User clicks "Date Range" and enters From/To dates in the popover
+5. User clicks "Clear all" to reset
+6. **Outcome:** Filters applied and cleared correctly
 
 ### Flow 3: Navigate to Estimate
 
@@ -351,9 +384,13 @@ See `product-plan/sections/estimate-list/tests.md` for UI behavior test specs.
 
 - [ ] Stats bar renders with correct summary metrics
 - [ ] Table displays all estimates with correct status badges
+- [ ] Type column shows project type badge (or dash for null) between Client and Status
 - [ ] Status badges use correct colors (draft=gray, ai_generated=blue, in_review=amber, finalized=green, archived=stone)
 - [ ] Search filters by project name and client name
 - [ ] Status dropdown filter works with clear option
+- [ ] Estimator dropdown filter works, populated from unique reviewers
+- [ ] Type dropdown filter works with all 6 project type options
+- [ ] Date Range popover filter works with From/To date inputs
 - [ ] Sorting works on project name, hours, and date columns
 - [ ] Row click navigates to the correct section based on estimate status
 - [ ] Three-dot menu shows correct actions per estimate
@@ -361,18 +398,17 @@ See `product-plan/sections/estimate-list/tests.md` for UI behavior test specs.
 - [ ] Empty state displays when no estimates exist
 - [ ] Responsive: table becomes card list on mobile (< lg breakpoint)
 
----
-
 # Milestone 4: PRD Ingestion
 
 > **Provide alongside:** `product-overview.md`
-> **Prerequisites:** Milestones 1-2 complete
+> **Prerequisites:** Milestones 1-3 complete
 
 ---
 
 ## About This Handoff
 
 **What you're receiving:**
+
 - Finished UI designs (React components with full styling)
 - Product requirements and user flow specifications
 - Design system tokens (colors, typography)
@@ -380,6 +416,7 @@ See `product-plan/sections/estimate-list/tests.md` for UI behavior test specs.
 - Test specs focused on user-facing behavior
 
 **Your job:**
+
 - Integrate these components into your application
 - Wire up callback props to your routing and business logic
 - Replace sample data with real data from your backend
@@ -398,6 +435,7 @@ Implement the PRD Ingestion feature — the entry point for creating a new estim
 Users provide a PRD via paste or file upload through a 3-step wizard. After submitting the PRD, a dedicated processing screen displays with animated status messages while Claude parses the document. The user then reviews the extracted structure in a side-by-side view — editing only features — before proceeding to AI estimation.
 
 **Key Functionality:**
+
 - Step 1 (Details): Enter project name (required) and optional client name
 - Step 2 (PRD Input): Paste PRD text or upload PDF/DOCX/MD file
 - Dedicated processing screen with animated status messages during AI parsing
@@ -429,18 +467,18 @@ See `types.ts` for full definitions. Key interfaces:
 
 **Callback props:**
 
-| Callback | Triggered When |
-|----------|---------------|
-| `onSubmitDetails` | User submits project name + client name (Step 1) |
-| `onPasteText` | User pastes PRD text (Step 2) |
-| `onUploadFile` | User uploads a file (Step 2) |
-| `onEditFeature` | User edits a feature name or description (Step 3) |
-| `onAddFeature` | User adds a missed feature (Step 3) |
-| `onRemoveFeature` | User removes an out-of-scope feature (Step 3) |
-| `onProceedToEstimation` | User confirms and proceeds to AI estimation |
-| `onSaveAsDraft` | User saves current state as draft (review step only) |
-| `onStepChange` | User navigates between wizard steps |
-| `onBack` | User navigates back |
+| Callback                | Triggered When                                       |
+| ----------------------- | ---------------------------------------------------- |
+| `onSubmitDetails`       | User submits project name + client name (Step 1)     |
+| `onPasteText`           | User pastes PRD text (Step 2)                        |
+| `onUploadFile`          | User uploads a file (Step 2)                         |
+| `onEditFeature`         | User edits a feature name or description (Step 3)    |
+| `onAddFeature`          | User adds a missed feature (Step 3)                  |
+| `onRemoveFeature`       | User removes an out-of-scope feature (Step 3)        |
+| `onProceedToEstimation` | User confirms and proceeds to AI estimation          |
+| `onSaveAsDraft`         | User saves current state as draft (review step only) |
+| `onStepChange`          | User navigates between wizard steps                  |
+| `onBack`                | User navigates back                                  |
 
 ## Expected User Flows
 
@@ -502,18 +540,17 @@ See `product-plan/sections/prd-ingestion/tests.md` for UI behavior test specs.
 - [ ] Proceed to Estimation transitions correctly
 - [ ] Responsive: side-by-side stacks on mobile
 
----
-
 # Milestone 5: AI Estimation Engine
 
 > **Provide alongside:** `product-overview.md`
-> **Prerequisites:** Milestones 1-3 complete
+> **Prerequisites:** Milestones 1-4 complete
 
 ---
 
 ## About This Handoff
 
 **What you're receiving:**
+
 - Finished UI designs (React components with full styling)
 - Product requirements and user flow specifications
 - Design system tokens (colors, typography)
@@ -521,6 +558,7 @@ See `product-plan/sections/prd-ingestion/tests.md` for UI behavior test specs.
 - Test specs focused on user-facing behavior
 
 **Your job:**
+
 - Integrate these components into your application
 - Wire up callback props to your routing and business logic
 - Replace sample data with real data from your backend
@@ -539,6 +577,7 @@ Implement the AI Estimation Engine — a dedicated processing screen followed by
 When the user clicks "Proceed to Estimation" in PRD Ingestion, a dedicated processing screen appears with animated status messages while the AI generates the estimate. Once complete, the estimate detail view displays six sections on a single scrollable page with progressive data loading via skeleton shimmers.
 
 **Key Functionality:**
+
 - Dedicated processing screen with animated status messages matching PRD Ingestion style
 - Generation order: features -> team -> risks -> comparables -> questions -> summary
 - Project summary card with total hours (L/M/H), complexity, duration, effort distribution
@@ -576,13 +615,13 @@ Key interfaces from `types.ts`:
 
 **Callback props:**
 
-| Callback | Triggered When |
-|----------|---------------|
-| `onStartReview` | User clicks "Start Review" to begin human review |
-| `onSaveAndClose` | User clicks "Save & Close" to return to estimates list |
-| `onExpandFeature` | User clicks a feature row to expand details |
-| `onViewComparable` | User clicks a comparable project |
-| `onBack` | User navigates back |
+| Callback           | Triggered When                                         |
+| ------------------ | ------------------------------------------------------ |
+| `onStartReview`    | User clicks "Start Review" to begin human review       |
+| `onSaveAndClose`   | User clicks "Save & Close" to return to estimates list |
+| `onExpandFeature`  | User clicks a feature row to expand details            |
+| `onViewComparable` | User clicks a comparable project                       |
+| `onBack`           | User navigates back                                    |
 
 ## Expected User Flows
 
@@ -648,18 +687,17 @@ See `product-plan/sections/ai-estimation-engine/tests.md` for UI behavior test s
 - [ ] "Save & Close" works
 - [ ] Responsive: tables collapse to cards on mobile
 
----
-
 # Milestone 6: Human Review Workspace
 
 > **Provide alongside:** `product-overview.md`
-> **Prerequisites:** Milestones 1-4 complete
+> **Prerequisites:** Milestones 1-5 complete
 
 ---
 
 ## About This Handoff
 
 **What you're receiving:**
+
 - Finished UI designs (React components with full styling)
 - Product requirements and user flow specifications
 - Design system tokens (colors, typography)
@@ -667,6 +705,7 @@ See `product-plan/sections/ai-estimation-engine/tests.md` for UI behavior test s
 - Test specs focused on user-facing behavior
 
 **Your job:**
+
 - Integrate these components into your application
 - Wire up callback props to your routing and business logic
 - Replace sample data with real data from your backend
@@ -685,6 +724,7 @@ Implement the Human Review Workspace — feature-by-feature review with mandator
 An estimator reviews the AI-generated estimate one feature at a time. Each feature can be accepted, adjusted, split, merged, added, or removed — with mandatory reasoning for changes. A progress bar tracks completion, and the "Finalize" button enables once all features are reviewed. After features, the reviewer edits risks, team composition, sets confidence, and adds notes. Clicking "Finalize" shows a confirmation modal before locking the estimate.
 
 **Key Functionality:**
+
 - Feature-by-feature focused review with prev/next navigation
 - Accept (one-click), Adjust (hours/complexity + reasoning), Split, Merge, Add, Remove actions
 - Progress bar showing X/N features reviewed with action-specific color badges
@@ -712,22 +752,22 @@ Key interfaces from `types.ts`:
 
 **Callback props:**
 
-| Callback | Triggered When |
-|----------|---------------|
-| `onAcceptFeature` | Reviewer accepts AI estimate as-is |
-| `onAdjustFeature` | Reviewer changes hours/complexity with reasoning |
-| `onSplitFeature` | Reviewer splits feature into sub-features |
-| `onMergeFeature` | Reviewer merges two features |
-| `onAddFeature` | Reviewer adds a new feature |
-| `onRemoveFeature` | Reviewer removes feature as out of scope |
-| `onNavigateFeature` | Reviewer jumps to a specific feature |
-| `onNextFeature` / `onPrevFeature` | Navigate between features |
-| `onEditRisk` / `onAddRisk` / `onRemoveRisk` | Risk modifications |
-| `onEditTeam` | Team recommendation changes |
-| `onSetConfidence` | Set overall confidence (high/medium/low) |
-| `onUpdateNotes` | Update context notes |
-| `onSaveProgress` | Save and continue later |
-| `onFinalize` | Finalize review (called after user confirms in the modal) |
+| Callback                                    | Triggered When                                            |
+| ------------------------------------------- | --------------------------------------------------------- |
+| `onAcceptFeature`                           | Reviewer accepts AI estimate as-is                        |
+| `onAdjustFeature`                           | Reviewer changes hours/complexity with reasoning          |
+| `onSplitFeature`                            | Reviewer splits feature into sub-features                 |
+| `onMergeFeature`                            | Reviewer merges two features                              |
+| `onAddFeature`                              | Reviewer adds a new feature                               |
+| `onRemoveFeature`                           | Reviewer removes feature as out of scope                  |
+| `onNavigateFeature`                         | Reviewer jumps to a specific feature                      |
+| `onNextFeature` / `onPrevFeature`           | Navigate between features                                 |
+| `onEditRisk` / `onAddRisk` / `onRemoveRisk` | Risk modifications                                        |
+| `onEditTeam`                                | Team recommendation changes                               |
+| `onSetConfidence`                           | Set overall confidence (high/medium/low)                  |
+| `onUpdateNotes`                             | Update context notes                                      |
+| `onSaveProgress`                            | Save and continue later                                   |
+| `onFinalize`                                | Finalize review (called after user confirms in the modal) |
 
 ## Expected User Flows
 
@@ -790,18 +830,17 @@ See `product-plan/sections/human-review-workspace/tests.md` for UI behavior test
 - [ ] Context notes save correctly
 - [ ] Responsive on tablet and mobile
 
----
-
 # Milestone 7: Estimate Output
 
 > **Provide alongside:** `product-overview.md`
-> **Prerequisites:** Milestones 1–5 complete
+> **Prerequisites:** Milestones 1–6 complete
 
 ---
 
 ## About This Handoff
 
 **What you're receiving:**
+
 - Finished UI designs (React components with full styling)
 - Product requirements and user flow specifications
 - Design system tokens (colors, typography)
@@ -809,6 +848,7 @@ See `product-plan/sections/human-review-workspace/tests.md` for UI behavior test
 - Test specs focused on user-facing behavior
 
 **Your job:**
+
 - Integrate these components into your application
 - Wire up callback props to your routing and business logic
 - Replace sample data with real data from your backend
@@ -827,6 +867,7 @@ Implement the Estimate Output section — internal and client-facing views of fi
 Displays a finalized estimate in two formats via tab toggle. The internal view shows full detail including AI-vs-human deltas and reasoning. The client view shows a clean presentation suitable for proposals — no internal notes or AI comparisons. Both can be exported as PDF.
 
 **Key Functionality:**
+
 - Tab toggle between Internal and Client views
 - Internal: feature table with hours, complexity, confidence, and human adjustment deltas
 - Internal: risks, team composition, comparable projects, "Changes from AI" summary
@@ -856,11 +897,11 @@ Key interfaces from `types.ts`:
 
 **Callback props:**
 
-| Callback | Triggered When |
-|----------|---------------|
+| Callback       | Triggered When                                 |
+| -------------- | ---------------------------------------------- |
 | `onToggleView` | User switches between Internal and Client tabs |
-| `onExportPdf` | User clicks Export PDF |
-| `onBack` | User navigates back |
+| `onExportPdf`  | User clicks Export PDF                         |
+| `onBack`       | User navigates back                            |
 
 ## Expected User Flows
 
@@ -907,18 +948,17 @@ See `product-plan/sections/estimate-output/tests.md` for UI behavior test specs.
 - [ ] No dollar amounts anywhere — hours only
 - [ ] Responsive: readable on tablet, stacks on mobile
 
----
-
 # Milestone 8: Historical Project Database
 
 > **Provide alongside:** `product-overview.md`
-> **Prerequisites:** Milestones 1–6 complete
+> **Prerequisites:** Milestones 1-7 complete
 
 ---
 
 ## About This Handoff
 
 **What you're receiving:**
+
 - Finished UI designs (React components with full styling)
 - Product requirements and user flow specifications
 - Design system tokens (colors, typography)
@@ -926,6 +966,7 @@ See `product-plan/sections/estimate-output/tests.md` for UI behavior test specs.
 - Test specs focused on user-facing behavior
 
 **Your job:**
+
 - Integrate these components into your application
 - Wire up callback props to your routing and business logic
 - Replace sample data with real data from your backend
@@ -941,15 +982,18 @@ Implement the Historical Project Database — a searchable archive of past Ravn 
 
 ## Overview
 
-Users browse a sortable table of past projects with search, filtering, and detail views. Projects include estimated-vs-actual hours, tech stack, team composition, features built, lessons learned, and tags. This data feeds the comparable projects section in the AI Estimation Engine.
+Users browse a sortable table of past projects with search, filtering, and detail views. Projects include project type, start/end dates, estimated-vs-actual hours, tech stack, team composition, features built, lessons learned, and tags. This data feeds the comparable projects section in the AI Estimation Engine.
 
 **Key Functionality:**
-- Sortable project table with columns: name, client, tech stack, est. hours, actual hours, accuracy %, date
+
+- Sortable project table with columns: name, client, type, tech stack, est. hours, actual hours, accuracy %, end date
+- End Date column shows formatted date or "Present" for ongoing projects (null endDate)
 - Search by name, client, or keyword
-- Filter by tags, tech stack, date range, and accuracy range
+- Filter by tags, tech stack, accuracy range, and size/complexity (estimated hours range)
 - Slide-out drawer for full project details
 - Add/edit project modal form
 - Accuracy color coding (green within 10%, amber 10-25%, red 25%+)
+- Null-safe endDate sorting (Present = most recent)
 
 ## Components Provided
 
@@ -957,7 +1001,7 @@ Copy from `product-plan/sections/historical-project-database/components/`:
 
 - `HistoricalProjectDatabase.tsx` — Main page with table, drawer, and modal orchestration
 - `FilterBar.tsx` — Search input and filter controls
-- `ProjectTable.tsx` — Sortable project table with accuracy indicators
+- `ProjectTable.tsx` — Sortable project table
 - `ProjectDrawer.tsx` — Slide-out detail panel
 - `ProjectFormModal.tsx` — Add/edit project form
 
@@ -966,21 +1010,22 @@ Copy from `product-plan/sections/historical-project-database/components/`:
 Key interfaces from `types.ts`:
 
 - `HistoricalProject` — Full project record with all fields
+- `ProjectType` — Union type: "web_app" | "mobile_app" | "api" | "data_pipeline" | "integration" | "other"
 - `ProjectFeature` — A feature built in a project (id, name)
-- `ProjectFilters` — Active filter state (search, tags, techStack, dateRange, accuracyRange)
+- `ProjectFilters` — Active filter state (search, tags, techStack, accuracyRange, hoursRange)
 - `SortState` — Active sort column and direction
 
 **Callback props:**
 
-| Callback | Triggered When |
-|----------|---------------|
-| `onSearch` | User types in search input |
-| `onFilter` | User changes any filter |
-| `onViewProject` | User clicks a project row |
-| `onAddProject` | User submits the add project form |
-| `onEditProject` | User submits the edit project form |
-| `onSort` | User clicks a sortable column header |
-| `onClearFilters` | User clicks "Clear All Filters" |
+| Callback         | Triggered When                       |
+| ---------------- | ------------------------------------ |
+| `onSearch`       | User types in search input           |
+| `onFilter`       | User changes any filter              |
+| `onViewProject`  | User clicks a project row            |
+| `onAddProject`   | User submits the add project form    |
+| `onEditProject`  | User submits the edit project form   |
+| `onSort`         | User clicks a sortable column header |
+| `onClearFilters` | User clicks "Clear All Filters"      |
 
 ## Expected User Flows
 
@@ -996,16 +1041,23 @@ Key interfaces from `types.ts`:
 
 1. User clicks a project row
 2. Slide-out drawer opens from the right with full details
-3. User sees metrics, tech stack, features, challenges, lessons learned
+3. User sees start date – end date (or "Present"), project type badge, metrics, tech stack, features, challenges, lessons learned
 4. **Outcome:** Full project context visible
 
 ### Flow 3: Add a New Project
 
 1. User clicks "Add Project" button
 2. Modal form opens with all fields
-3. User fills in project name, client, hours, tech stack, features, lessons
-4. User clicks "Save"
+3. User fills in all fields
+4. User clicks "Add Project"
 5. **Outcome:** New project appears in the table
+
+### Flow 4: Filter by Size (Hours Range)
+
+1. User clicks the "Size" filter button
+2. Popover opens with Min/Max hours inputs
+3. User sets a range to filter by estimated hours
+4. **Outcome:** Table shows only projects within the hours range
 
 ## Empty States
 
@@ -1023,13 +1075,15 @@ See `product-plan/sections/historical-project-database/tests.md` for UI behavior
 - `product-plan/sections/historical-project-database/components/` — React components
 - `product-plan/sections/historical-project-database/types.ts` — TypeScript interfaces
 - `product-plan/sections/historical-project-database/sample-data.json` — Test data
+- `product-plan/sections/historical-project-database/*.png` — Visual references
 
 ## Done When
 
 - [ ] Project table renders with all columns
+- [ ] End Date column shows formatted date or "Present" for null endDate
 - [ ] Sorting works on all sortable columns
 - [ ] Search filters projects by name, client, keyword
-- [ ] Tag and tech stack filters work
+- [ ] Tag, tech, accuracy range, and size (hours range) filters work
 - [ ] Accuracy color coding displays correctly
 - [ ] Slide-out drawer shows full project details
 - [ ] Add project modal form validates and saves
@@ -1037,18 +1091,17 @@ See `product-plan/sections/historical-project-database/tests.md` for UI behavior
 - [ ] Empty state shows when no projects exist
 - [ ] Responsive: table becomes card list on mobile, drawer becomes full-screen
 
----
-
 # Milestone 9: Calibration Dashboard
 
 > **Provide alongside:** `product-overview.md`
-> **Prerequisites:** Milestones 1–7 complete
+> **Prerequisites:** Milestones 1-8 complete
 
 ---
 
 ## About This Handoff
 
 **What you're receiving:**
+
 - Finished UI designs (React components with full styling)
 - Product requirements and user flow specifications
 - Design system tokens (colors, typography)
@@ -1056,6 +1109,7 @@ See `product-plan/sections/historical-project-database/tests.md` for UI behavior
 - Test specs focused on user-facing behavior
 
 **Your job:**
+
 - Integrate these components into your application
 - Wire up callback props to your routing and business logic
 - Replace sample data with real data from your backend
@@ -1074,6 +1128,7 @@ Implement the Calibration Dashboard — tracking estimation accuracy across AI, 
 The dashboard shows top-level KPI cards and four tabs of calibration data. Users can enter actual hours for completed estimates, view accuracy trends, explore bias patterns, and review AI learnings that improve future estimates.
 
 **Key Functionality:**
+
 - KPI summary cards: total estimates, average accuracy, adjustment rate, AI trend
 - AI Calibration tab: accuracy over time chart, adjustment rate by category, top adjustment patterns
 - Human Calibration tab: aggregate accuracy, bias distribution, accuracy by category
@@ -1108,12 +1163,12 @@ Key interfaces from `types.ts`:
 
 **Callback props:**
 
-| Callback | Triggered When |
-|----------|---------------|
-| `onEnterActuals` | User submits actual hours for an estimate |
-| `onTabChange` | User switches between dashboard tabs |
-| `onDateRangeChange` | User changes the date range filter |
-| `onExport` | User clicks export button |
+| Callback            | Triggered When                            |
+| ------------------- | ----------------------------------------- |
+| `onEnterActuals`    | User submits actual hours for an estimate |
+| `onTabChange`       | User switches between dashboard tabs      |
+| `onDateRangeChange` | User changes the date range filter        |
+| `onExport`          | User clicks export button                 |
 
 ## Expected User Flows
 
@@ -1178,5 +1233,3 @@ See `product-plan/sections/calibration-dashboard/tests.md` for UI behavior test 
 - [ ] Date range filter scopes all dashboard data
 - [ ] Empty states display when no data exists
 - [ ] Responsive: charts stack on mobile, tabs scroll horizontally
-
-

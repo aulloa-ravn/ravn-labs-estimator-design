@@ -8,10 +8,11 @@ The Historical Project Database is a searchable archive of past Ravn projects wi
 
 - Browse sortable table of all historical projects
 - Search by name, client, or keyword
-- Filter by tags, tech stack, date range, accuracy range
-- Click row to open slide-out drawer with full details
+- Filter by tags, tech stack, accuracy range, and complexity/size (estimated hours range)
+- Click row to open slide-out drawer with full details (overview, dates, project type, metrics, tech stack, features, challenges, lessons, tags)
 - Add new project via modal form
 - Edit existing project from the drawer
+- Sort by project name, client, estimated hours, actual hours, accuracy, or end date
 
 ## Design Decisions
 
@@ -21,33 +22,45 @@ The Historical Project Database is a searchable archive of past Ravn projects wi
 - Accuracy color coding (green/amber/red) provides instant quality signal
 - Tag-based filtering supports the varied ways projects are categorized
 - Sortable columns support different analysis needs
+- Null endDate sorted as "Present" (most recent) for intuitive ordering
 
 ## Data Shapes
 
-**Entities:** HistoricalProject, ProjectFeature, ProjectFilters, SortState
+**Entities:** HistoricalProject, ProjectFeature, ProjectType, ProjectFilters, SortState
+
+**Key fields:**
+
+- `projectType` — Union type: "web_app" | "mobile_app" | "api" | "data_pipeline" | "integration" | "other"
+- `startDate` — Project start date (string)
+- `endDate` — Project end date (string | null); null means ongoing ("Present")
+- `hoursRange` — Filter by estimated hours range (replaces dateRange in ProjectFilters)
 
 **From global entities:** HistoricalProject maps to the data-shape entity of the same name
 
 ## Visual Reference
 
-See `screenshot.png` files in `product/sections/historical-project-database/` for the target UI design.
+Screenshots:
+
+- `historical-project-database.png` — Main table view
+- `historical-project-database-drawer.png` — Slide-out drawer with project details
+- `historical-project-database-form.png` — Add/edit project modal form
 
 ## Components Provided
 
 - `HistoricalProjectDatabase` — Main page orchestrating table, drawer, and modal
-- `FilterBar` — Search input and filter controls (tags, tech stack, date range, accuracy)
-- `ProjectTable` — Sortable table with accuracy color indicators
+- `FilterBar` — Search input and filter controls (tags, tech stack, accuracy range, hours/size range)
+- `ProjectTable` — Sortable table with Type column, accuracy color indicators, and "End Date" column (shows "Present" for null)
 - `ProjectDrawer` — Slide-out detail panel with all project sections
 - `ProjectFormModal` — Add/edit form with all project fields
 
 ## Callback Props
 
-| Callback | Triggered When |
-|----------|---------------|
-| `onSearch` | User types in search input |
-| `onFilter` | User changes any filter |
-| `onViewProject` | User clicks a project row |
-| `onAddProject` | User submits add project form |
-| `onEditProject` | User submits edit project form |
-| `onSort` | User clicks a sortable column |
+| Callback         | Triggered When                  |
+| ---------------- | ------------------------------- |
+| `onSearch`       | User types in search input      |
+| `onFilter`       | User changes any filter         |
+| `onViewProject`  | User clicks a project row       |
+| `onAddProject`   | User submits add project form   |
+| `onEditProject`  | User submits edit project form  |
+| `onSort`         | User clicks a sortable column   |
 | `onClearFilters` | User clicks "Clear All Filters" |

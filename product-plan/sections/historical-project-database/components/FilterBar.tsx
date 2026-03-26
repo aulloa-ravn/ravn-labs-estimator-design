@@ -8,11 +8,13 @@ interface FilterBarProps {
   availableTags: string[]
   availableTechStack: string[]
   accuracyRange: { min: number; max: number } | null
+  hoursRange: { min: number; max: number } | null
   hasActiveFilters: boolean
   onSearchChange: (value: string) => void
   onTagsChange: (tags: string[]) => void
   onTechStackChange: (techStack: string[]) => void
   onAccuracyRangeChange: (range: { min: number; max: number } | null) => void
+  onHoursRangeChange: (range: { min: number; max: number } | null) => void
   onClearAll: () => void
 }
 
@@ -136,19 +138,24 @@ export function FilterBar({
   availableTags,
   availableTechStack,
   accuracyRange,
+  hoursRange,
   hasActiveFilters,
   onSearchChange,
   onTagsChange,
   onTechStackChange,
   onAccuracyRangeChange,
+  onHoursRangeChange,
   onClearAll,
 }: FilterBarProps) {
   const [showAccuracy, setShowAccuracy] = useState(false)
+  const [showHours, setShowHours] = useState(false)
   const accRef = useRef<HTMLDivElement>(null)
+  const hoursRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       if (accRef.current && !accRef.current.contains(e.target as Node)) setShowAccuracy(false)
+      if (hoursRef.current && !hoursRef.current.contains(e.target as Node)) setShowHours(false)
     }
     document.addEventListener('mousedown', handleClick)
     return () => document.removeEventListener('mousedown', handleClick)
@@ -252,6 +259,74 @@ export function FilterBar({
                 onClick={() => {
                   onAccuracyRangeChange(null)
                   setShowAccuracy(false)
+                }}
+                className="mt-3 w-full text-center text-[10px] font-medium uppercase tracking-wider text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 py-1"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Hours Range (Complexity/Size) */}
+      <div className="relative" ref={hoursRef}>
+        <button
+          onClick={() => setShowHours(!showHours)}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+            hoursRange
+              ? 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-400'
+              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800'
+          }`}
+        >
+          <SlidersHorizontal className="w-3 h-3" strokeWidth={2} />
+          Size
+          <ChevronDown className="w-3 h-3 opacity-50" strokeWidth={2} />
+        </button>
+
+        {showHours && (
+          <div className="absolute top-full mt-1 right-0 z-30 w-64 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg shadow-slate-200/50 dark:shadow-slate-950/50 p-4">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+              Estimated Hours Range
+            </p>
+            <div className="flex items-center gap-3">
+              <div className="flex-1">
+                <label className="text-[10px] text-slate-400 mb-1 block">Min hrs</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={hoursRange?.min ?? 0}
+                  onChange={(e) =>
+                    onHoursRangeChange({
+                      min: Number(e.target.value),
+                      max: hoursRange?.max ?? 10000,
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+              <span className="text-slate-300 dark:text-slate-600 mt-4">–</span>
+              <div className="flex-1">
+                <label className="text-[10px] text-slate-400 mb-1 block">Max hrs</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={hoursRange?.max ?? 10000}
+                  onChange={(e) =>
+                    onHoursRangeChange({
+                      min: hoursRange?.min ?? 0,
+                      max: Number(e.target.value),
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+            {hoursRange && (
+              <button
+                onClick={() => {
+                  onHoursRangeChange(null)
+                  setShowHours(false)
                 }}
                 className="mt-3 w-full text-center text-[10px] font-medium uppercase tracking-wider text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 py-1"
               >

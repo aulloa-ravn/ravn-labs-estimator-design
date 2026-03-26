@@ -8,6 +8,7 @@
 ## About This Handoff
 
 **What you're receiving:**
+
 - Finished UI designs (React components with full styling)
 - Product requirements and user flow specifications
 - Design system tokens (colors, typography)
@@ -15,6 +16,7 @@
 - Test specs focused on user-facing behavior
 
 **Your job:**
+
 - Integrate these components into your application
 - Wire up callback props to your routing and business logic
 - Replace sample data with real data from your backend
@@ -30,13 +32,17 @@ Implement the Estimate List — the central hub for browsing, filtering, and man
 
 ## Overview
 
-The Estimate List is the primary workspace users see after signing in. It displays a dense, filterable table of every estimate with summary stats at the top. Users can search, filter by status, sort columns, navigate to estimates, and perform management actions (assign reviewer, archive, delete).
+The Estimate List is the primary workspace users see after signing in. It displays a dense, filterable table of every estimate with summary stats at the top. Users can search, filter by status/estimator/type/date range, sort columns, navigate to estimates, and perform management actions (assign reviewer, archive, delete).
 
 **Key Functionality:**
+
 - Summary stats bar: total estimates, in-review count, average accuracy
-- Dense table with columns: project name, client, status, hours (likely), confidence, estimator, date created
+- Dense table with columns: project name, client, type, status, hours (likely), confidence, estimator, date created
 - Search by project name or client name
 - Filter by status (draft, ai_generated, in_review, finalized, archived)
+- Filter by assigned estimator (populated from unique reviewers)
+- Filter by project type (web_app, mobile_app, api, data_pipeline, integration, other)
+- Filter by date range (From/To date popover, 330px wide)
 - Sort by date created, project name, or total hours
 - Row actions via three-dot menu: Assign Estimator, Archive, Delete (with confirmation)
 - Status badges with color coding
@@ -48,29 +54,30 @@ The Estimate List is the primary workspace users see after signing in. It displa
 Copy from `product-plan/sections/estimate-list/components/`:
 
 - `EstimateList.tsx` — Main page with stats, filter bar, and table orchestration
-- `EstimateTable.tsx` — Sortable table with status badges, confidence indicators, row actions, and mobile card layout
-- `EstimateFilterBar.tsx` — Search input and status dropdown filter with clear controls
+- `EstimateTable.tsx` — Sortable table with Type column, status badges, confidence indicators, row actions, and mobile card layout
+- `EstimateFilterBar.tsx` — Search input, Status dropdown, Estimator dropdown, Type dropdown, Date Range popover, and clear controls
 - `StatsBar.tsx` — Summary metric cards (total estimates, in review, average accuracy)
 
 ## Props Reference
 
 Key interfaces from `types.ts`:
 
-- `Estimate` — Full estimate record with title, client, status, hours, confidence, reviewer, dates
+- `Estimate` — Full estimate record with title, client, projectType, status, hours, confidence, reviewer, dates
+- `ProjectType` — Union type: "web_app" | "mobile_app" | "api" | "data_pipeline" | "integration" | "other"
 - `UserSummary` — User with id, name, and role
 - `EstimateStats` — Aggregate stats with total count, status counts, and average accuracy
 - `EstimateStatusCounts` — Count per status (draft, ai_generated, in_review, finalized, archived)
 
 **Callback props:**
 
-| Callback | Triggered When |
-|----------|---------------|
-| `onEstimateClick` | User clicks an estimate row to navigate |
-| `onAssignReviewer` | User assigns or reassigns a reviewer via row menu |
-| `onArchive` | User archives an estimate via row menu |
-| `onDelete` | User deletes an estimate (after confirmation in row menu) |
-| `onFilterChange` | Filters change (status, search, date range) |
-| `onSortChange` | Sort field or direction changes |
+| Callback           | Triggered When                                                    |
+| ------------------ | ----------------------------------------------------------------- |
+| `onEstimateClick`  | User clicks an estimate row to navigate                           |
+| `onAssignReviewer` | User assigns or reassigns a reviewer via row menu                 |
+| `onArchive`        | User archives an estimate via row menu                            |
+| `onDelete`         | User deletes an estimate (after confirmation in row menu)         |
+| `onFilterChange`   | Filters change (status, search, reviewer, projectType, dateRange) |
+| `onSortChange`     | Sort field or direction changes                                   |
 
 ## Expected User Flows
 
@@ -82,13 +89,14 @@ Key interfaces from `types.ts`:
 4. Table filters to matching estimates
 5. **Outcome:** Filtered list displayed with result count
 
-### Flow 2: Filter by Status
+### Flow 2: Filter by Status, Estimator, Type, and Date Range
 
-1. User clicks the "Status" dropdown
-2. User selects "In Review"
-3. Table filters to show only in_review estimates
-4. User clicks "Clear all" to reset
-5. **Outcome:** Filters applied and cleared correctly
+1. User clicks the "Status" dropdown and selects "In Review"
+2. User clicks the "Estimator" dropdown and selects a reviewer
+3. User clicks the "Type" dropdown and selects "Web App"
+4. User clicks "Date Range" and enters From/To dates in the popover
+5. User clicks "Clear all" to reset
+6. **Outcome:** Filters applied and cleared correctly
 
 ### Flow 3: Navigate to Estimate
 
@@ -129,6 +137,9 @@ See `product-plan/sections/estimate-list/tests.md` for UI behavior test specs.
 - [ ] Status badges use correct colors (draft=gray, ai_generated=blue, in_review=amber, finalized=green, archived=stone)
 - [ ] Search filters by project name and client name
 - [ ] Status dropdown filter works with clear option
+- [ ] Estimator dropdown filter works, populated from unique reviewers
+- [ ] Type dropdown filter works with all 6 project type options
+- [ ] Date Range popover filter works with From/To date inputs
 - [ ] Sorting works on project name, hours, and date columns
 - [ ] Row click navigates to the correct section based on estimate status
 - [ ] Three-dot menu shows correct actions per estimate

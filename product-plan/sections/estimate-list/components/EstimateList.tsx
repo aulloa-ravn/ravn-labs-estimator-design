@@ -2,6 +2,8 @@ import { useState, useMemo } from "react";
 import type {
   EstimateListProps,
   EstimateStatus,
+  ProjectType,
+  UserSummary,
   SortField,
   SortDirection,
 } from "../types";
@@ -24,6 +26,11 @@ export function EstimateList({
   const [selectedStatus, setSelectedStatus] = useState<EstimateStatus | null>(
     null,
   );
+  const [selectedReviewer, setSelectedReviewer] = useState<string | null>(null);
+  const [selectedProjectType, setSelectedProjectType] =
+    useState<ProjectType | null>(null);
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [sort, setSort] = useState<{
     field: SortField;
     direction: SortDirection;
@@ -32,7 +39,24 @@ export function EstimateList({
     direction: "desc",
   });
 
-  const hasActiveFilters = search !== "" || selectedStatus !== null;
+  const hasActiveFilters =
+    search !== "" ||
+    selectedStatus !== null ||
+    selectedReviewer !== null ||
+    selectedProjectType !== null ||
+    dateFrom !== "" ||
+    dateTo !== "";
+
+  // Extract unique reviewers from estimates
+  const availableReviewers = useMemo(() => {
+    const seen = new Map<string, UserSummary>();
+    for (const e of estimates) {
+      if (e.reviewer && !seen.has(e.reviewer.id)) {
+        seen.set(e.reviewer.id, e.reviewer);
+      }
+    }
+    return Array.from(seen.values());
+  }, [estimates]);
 
   const filteredEstimates = useMemo(() => {
     let result = [...estimates];
@@ -48,6 +72,22 @@ export function EstimateList({
 
     if (selectedStatus) {
       result = result.filter((e) => e.status === selectedStatus);
+    }
+
+    if (selectedReviewer) {
+      result = result.filter((e) => e.reviewer?.id === selectedReviewer);
+    }
+
+    if (selectedProjectType) {
+      result = result.filter((e) => e.projectType === selectedProjectType);
+    }
+
+    if (dateFrom) {
+      result = result.filter((e) => e.createdAt >= dateFrom);
+    }
+
+    if (dateTo) {
+      result = result.filter((e) => e.createdAt <= dateTo + "T23:59:59Z");
     }
 
     result.sort((a, b) => {
@@ -70,21 +110,104 @@ export function EstimateList({
     });
 
     return result;
-  }, [estimates, search, selectedStatus, sort]);
+  }, [
+    estimates,
+    search,
+    selectedStatus,
+    selectedReviewer,
+    selectedProjectType,
+    dateFrom,
+    dateTo,
+    sort,
+  ]);
+
+  const fireFilterChange = (overrides: {
+    search?: string;
+    status?: EstimateStatus;
+    reviewer?: string;
+    projectType?: ProjectType;
+    dateRange?: { from: string; to: string };
+  }) => {
+    onFilterChange?.(overrides);
+  };
 
   const handleSearch = (value: string) => {
     setSearch(value);
-    onFilterChange?.({ search: value, status: selectedStatus ?? undefined });
+    fireFilterChange({
+      search: value,
+      status: selectedStatus ?? undefined,
+      reviewer: selectedReviewer ?? undefined,
+      projectType: selectedProjectType ?? undefined,
+      dateRange: { from: dateFrom, to: dateTo },
+    });
   };
 
   const handleStatusChange = (status: EstimateStatus | null) => {
     setSelectedStatus(status);
-    onFilterChange?.({ search, status: status ?? undefined });
+    fireFilterChange({
+      search,
+      status: status ?? undefined,
+      reviewer: selectedReviewer ?? undefined,
+      projectType: selectedProjectType ?? undefined,
+      dateRange: { from: dateFrom, to: dateTo },
+    });
+  };
+
+  const handleReviewerChange = (reviewerId: string | null) => {
+    setSelectedReviewer(reviewerId);
+    fireFilterChange({
+      search,
+      status: selectedStatus ?? undefined,
+      reviewer: reviewerId ?? undefined,
+      projectType: selectedProjectType ?? undefined,
+      dateRange: { from: dateFrom, to: dateTo },
+    });
+  };
+
+  const handleProjectTypeChange = (projectType: ProjectType | null) => {
+    setSelectedProjectType(projectType);
+    fireFilterChange({
+      search,
+      status: selectedStatus ?? undefined,
+      reviewer: selectedReviewer ?? undefined,
+      projectType: projectType ?? undefined,
+      dateRange: { from: dateFrom, to: dateTo },
+    });
+  };
+
+  const handleDateFromChange = (date: string) => {
+    setDateFrom(date);
+    if (date || dateTo) {
+      fireFilterChange({
+        search,
+        status: selectedStatus ?? undefined,
+        reviewer: selectedReviewer ?? undefined,
+        projectType: selectedProjectType ?? undefined,
+        dateRange: { from: date, to: dateTo },
+      });
+    }
+  };
+
+  const handleDateToChange = (date: string) => {
+    setDateTo(date);
+    if (dateFrom || date) {
+      fireFilterChange({
+        search,
+        status: selectedStatus ?? undefined,
+        reviewer: selectedReviewer ?? undefined,
+        projectType: selectedProjectType ?? undefined,
+        dateRange: { from: dateFrom, to: date },
+      });
+    }
   };
 
   const handleClearAll = () => {
     setSearch("");
     setSelectedStatus(null);
+    setSelectedReviewer(null);
+    setSelectedProjectType(null);
+    setDateFrom("");
+    setDateTo("");
     onFilterChange?.({});
   };
 
@@ -133,9 +256,18 @@ export function EstimateList({
             <EstimateFilterBar
               search={search}
               selectedStatus={selectedStatus}
+              selectedReviewer={selectedReviewer}
+              selectedProjectType={selectedProjectType}
+              dateFrom={dateFrom}
+              dateTo={dateTo}
+              availableReviewers={availableReviewers}
               hasActiveFilters={hasActiveFilters}
               onSearchChange={handleSearch}
               onStatusChange={handleStatusChange}
+              onReviewerChange={handleReviewerChange}
+              onProjectTypeChange={handleProjectTypeChange}
+              onDateFromChange={handleDateFromChange}
+              onDateToChange={handleDateToChange}
               onClearAll={handleClearAll}
             />
           </div>

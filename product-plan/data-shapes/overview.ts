@@ -47,6 +47,15 @@ export type ListEstimateStatus =
 
 export type ConfidenceLevel = "high" | "medium" | "low"
 
+/** Project type/category — shared by estimate-list and historical-project-database */
+export type ProjectType =
+  | "web_app"
+  | "mobile_app"
+  | "api"
+  | "data_pipeline"
+  | "integration"
+  | "other"
+
 export type UserRole = "partner" | "senior_engineer" | "engineer" | "viewer"
 
 export interface UserSummary {
@@ -59,6 +68,7 @@ export interface ListEstimate {
   id: string
   title: string
   clientName: string | null
+  projectType: ProjectType | null
   status: ListEstimateStatus
   totalHoursLow: number | null
   totalHoursLikely: number | null
@@ -434,7 +444,7 @@ export type SortColumn =
   | 'estimatedHours'
   | 'actualHours'
   | 'accuracyRatio'
-  | 'completedAt'
+  | 'endDate'
 
 /** A feature that was built as part of a historical project */
 export interface ProjectFeature {
@@ -458,8 +468,8 @@ export interface ProjectFilters {
   search: string
   tags: string[]
   techStack: string[]
-  dateRange: { start: string; end: string } | null
   accuracyRange: { min: number; max: number } | null
+  hoursRange: { min: number; max: number } | null
 }
 
 /** A past Ravn project record */
@@ -467,6 +477,7 @@ export interface HistoricalProject {
   id: string
   name: string
   clientName: string
+  projectType: ProjectType
   description: string
   techStack: string[]
   estimatedHours: number
@@ -478,7 +489,8 @@ export interface HistoricalProject {
   challenges: string
   lessonsLearned: string
   tags: string[]
-  completedAt: string
+  startDate: string
+  endDate: string | null
   createdAt: string
 }
 
