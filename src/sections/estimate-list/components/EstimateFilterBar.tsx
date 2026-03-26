@@ -147,6 +147,9 @@ function DateRangeFilter({
 
       {open && (
         <div className="absolute top-full mt-1 right-0 z-30 w-[330px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg shadow-slate-200/50 dark:shadow-slate-950/50 p-4">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+            Date Range
+          </p>
           <div className="flex items-center gap-3">
             <div className="flex-1">
               <label className="text-[10px] text-slate-400 mb-1 block">
