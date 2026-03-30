@@ -1,13 +1,14 @@
-# Milestone 6: Estimate Output
+# Milestone 7: Estimate Output
 
 > **Provide alongside:** `product-overview.md`
-> **Prerequisites:** Milestones 1–5 complete
+> **Prerequisites:** Milestones 1–6 complete
 
 ---
 
 ## About This Handoff
 
 **What you're receiving:**
+
 - Finished UI designs (React components with full styling)
 - Product requirements and user flow specifications
 - Design system tokens (colors, typography)
@@ -15,6 +16,7 @@
 - Test specs focused on user-facing behavior
 
 **Your job:**
+
 - Integrate these components into your application
 - Wire up callback props to your routing and business logic
 - Replace sample data with real data from your backend
@@ -33,6 +35,7 @@ Implement the Estimate Output section — internal and client-facing views of fi
 Displays a finalized estimate in two formats via tab toggle. The internal view shows full detail including AI-vs-human deltas and reasoning. The client view shows a clean presentation suitable for proposals — no internal notes or AI comparisons. Both can be exported as PDF.
 
 **Key Functionality:**
+
 - Tab toggle between Internal and Client views
 - Internal: feature table with hours, complexity, confidence, and human adjustment deltas
 - Internal: risks, team composition, comparable projects, "Changes from AI" summary
@@ -62,11 +65,11 @@ Key interfaces from `types.ts`:
 
 **Callback props:**
 
-| Callback | Triggered When |
-|----------|---------------|
+| Callback       | Triggered When                                 |
+| -------------- | ---------------------------------------------- |
 | `onToggleView` | User switches between Internal and Client tabs |
-| `onExportPdf` | User clicks Export PDF |
-| `onBack` | User navigates back |
+| `onExportPdf`  | User clicks Export PDF                         |
+| `onBack`       | User navigates back                            |
 
 ## Expected User Flows
 

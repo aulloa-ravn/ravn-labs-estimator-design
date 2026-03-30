@@ -92,10 +92,6 @@ export interface PrdIngestionProps {
   onAddFeature?: () => void
   /** Called when user removes a feature */
   onRemoveFeature?: (featureId: string) => void
-  /** Called when user adds a new ambiguity */
-  onAddAmbiguity?: () => void
-  /** Called when user removes an ambiguity */
-  onRemoveAmbiguity?: (ambiguityId: string) => void
   /** Called when user confirms extraction and proceeds to estimation */
   onProceedToEstimation?: () => void
   /** Called when user saves the current state as draft */

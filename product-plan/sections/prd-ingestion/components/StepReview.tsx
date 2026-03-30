@@ -27,8 +27,6 @@ interface StepReviewProps {
   onEditFeature?: (featureId: string, updates: Partial<ExtractedFeature>) => void
   onAddFeature?: () => void
   onRemoveFeature?: (featureId: string) => void
-  onAddAmbiguity?: () => void
-  onRemoveAmbiguity?: (ambiguityId: string) => void
   onProceedToEstimation?: () => void
   onBack?: () => void
   onSaveAsDraft?: () => void
@@ -55,8 +53,6 @@ export function StepReview({
   onEditFeature,
   onAddFeature,
   onRemoveFeature,
-  onAddAmbiguity,
-  onRemoveAmbiguity,
   onProceedToEstimation,
   onBack,
   onSaveAsDraft,
@@ -292,7 +288,7 @@ export function StepReview({
                 {ambiguities.map((amb) => (
                   <div
                     key={amb.id}
-                    className="group rounded-lg border border-amber-200 dark:border-amber-900/40 bg-amber-50/50 dark:bg-amber-950/10 p-3"
+                    className="rounded-lg border border-amber-200 dark:border-amber-900/40 bg-amber-50/50 dark:bg-amber-950/10 p-3"
                   >
                     <div className="flex items-start gap-2">
                       <AlertTriangle className="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0" strokeWidth={2} />
@@ -304,22 +300,9 @@ export function StepReview({
                           Impact: {amb.impact}
                         </p>
                       </div>
-                      <button
-                        onClick={() => onRemoveAmbiguity?.(amb.id)}
-                        className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:text-red-400 dark:hover:bg-red-950/30 transition-colors opacity-0 group-hover:opacity-100 shrink-0"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
-                      </button>
                     </div>
                   </div>
                 ))}
-                <button
-                  onClick={onAddAmbiguity}
-                  className="flex items-center gap-2 w-full px-3 py-2.5 rounded-lg border border-dashed border-amber-300 dark:border-amber-800 text-sm text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:border-amber-400 dark:hover:border-amber-700 transition-colors"
-                >
-                  <Plus className="w-4 h-4" strokeWidth={1.5} />
-                  Add an ambiguity
-                </button>
               </div>
             </CollapsibleSection>
 

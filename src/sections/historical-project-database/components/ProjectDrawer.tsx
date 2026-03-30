@@ -1,57 +1,84 @@
-import type { HistoricalProject } from '@/../product/sections/historical-project-database/types'
-import { X, Pencil, Users, Clock, BarChart3, BookOpen, AlertTriangle, Lightbulb, Tag } from 'lucide-react'
+import type { HistoricalProject } from "@/../product/sections/historical-project-database/types";
+import {
+  X,
+  Pencil,
+  Users,
+  Clock,
+  BarChart3,
+  BookOpen,
+  AlertTriangle,
+  Lightbulb,
+  Tag,
+} from "lucide-react";
 
 interface ProjectDrawerProps {
-  project: HistoricalProject | null
-  isOpen: boolean
-  onClose: () => void
-  onEdit?: (projectId: string) => void
+  project: HistoricalProject | null;
+  isOpen: boolean;
+  onClose: () => void;
+  onEdit?: (projectId: string) => void;
 }
 
 function getAccuracyColor(ratio: number) {
-  const pct = Math.abs(1 - ratio) * 100
+  const pct = Math.abs(1 - ratio) * 100;
   if (pct <= 10)
     return {
-      bg: 'bg-emerald-50 dark:bg-emerald-950/30',
-      text: 'text-emerald-700 dark:text-emerald-400',
-      border: 'border-emerald-200 dark:border-emerald-800',
-      bar: 'bg-emerald-500',
-      label: 'On target',
-    }
+      bg: "bg-emerald-50 dark:bg-emerald-950/30",
+      text: "text-emerald-700 dark:text-emerald-400",
+      border: "border-emerald-200 dark:border-emerald-800",
+      bar: "bg-emerald-500",
+      label: "On target",
+    };
   if (pct <= 25)
     return {
-      bg: 'bg-amber-50 dark:bg-amber-950/30',
-      text: 'text-amber-700 dark:text-amber-400',
-      border: 'border-amber-200 dark:border-amber-800',
-      bar: 'bg-amber-500',
-      label: 'Moderate variance',
-    }
+      bg: "bg-amber-50 dark:bg-amber-950/30",
+      text: "text-amber-700 dark:text-amber-400",
+      border: "border-amber-200 dark:border-amber-800",
+      bar: "bg-amber-500",
+      label: "Moderate variance",
+    };
   return {
-    bg: 'bg-red-50 dark:bg-red-950/30',
-    text: 'text-red-700 dark:text-red-400',
-    border: 'border-red-200 dark:border-red-800',
-    bar: 'bg-red-500',
-    label: 'High variance',
-  }
+    bg: "bg-red-50 dark:bg-red-950/30",
+    text: "text-red-700 dark:text-red-400",
+    border: "border-red-200 dark:border-red-800",
+    bar: "bg-red-500",
+    label: "High variance",
+  };
 }
 
-function SectionLabel({ icon: Icon, label }: { icon: typeof Clock; label: string }) {
+function SectionLabel({
+  icon: Icon,
+  label,
+}: {
+  icon: typeof Clock;
+  label: string;
+}) {
   return (
     <div className="flex items-center gap-2 mb-3">
-      <Icon className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" strokeWidth={1.5} />
+      <Icon
+        className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500"
+        strokeWidth={1.5}
+      />
       <h3 className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         {label}
       </h3>
     </div>
-  )
+  );
 }
 
-export function ProjectDrawer({ project, isOpen, onClose, onEdit }: ProjectDrawerProps) {
-  if (!project) return null
+export function ProjectDrawer({
+  project,
+  isOpen,
+  onClose,
+  onEdit,
+}: ProjectDrawerProps) {
+  if (!project) return null;
 
-  const acc = getAccuracyColor(project.accuracyRatio)
-  const overUnder = project.actualHours - project.estimatedHours
-  const overUnderPct = Math.round(((project.actualHours - project.estimatedHours) / project.estimatedHours) * 100)
+  const acc = getAccuracyColor(project.accuracyRatio);
+  const overUnder = project.actualHours - project.estimatedHours;
+  const overUnderPct = Math.round(
+    ((project.actualHours - project.estimatedHours) / project.estimatedHours) *
+      100,
+  );
 
   return (
     <>
@@ -66,7 +93,7 @@ export function ProjectDrawer({ project, isOpen, onClose, onEdit }: ProjectDrawe
       {/* Drawer */}
       <div
         className={`fixed inset-y-0 right-0 z-50 w-full max-w-lg flex flex-col bg-white dark:bg-slate-950 border-l border-slate-200 dark:border-slate-800 shadow-2xl transition-transform duration-300 ease-out ${
-          isOpen ? 'translate-x-0' : 'translate-x-full'
+          isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
         {/* Header */}
@@ -75,14 +102,27 @@ export function ProjectDrawer({ project, isOpen, onClose, onEdit }: ProjectDrawe
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {project.name}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {project.clientName} · Completed{' '}
-              {new Date(project.completedAt).toLocaleDateString('en-US', {
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric',
-              })}
-            </p>
+            <div className="flex items-center gap-2 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {project.clientName} ·{" "}
+                {new Date(project.startDate).toLocaleDateString("en-US", {
+                  month: "short",
+                  year: "numeric",
+                })}{" "}
+                –{" "}
+                {project.endDate
+                  ? new Date(project.endDate).toLocaleDateString("en-US", {
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : "Present"}
+              </p>
+              {project.projectType && (
+                <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-400 capitalize">
+                  {project.projectType.replace("_", " ")}
+                </span>
+              )}
+            </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <button
@@ -138,17 +178,21 @@ export function ProjectDrawer({ project, isOpen, onClose, onEdit }: ProjectDrawe
                   <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
                     Variance
                   </p>
-                  <p className={`text-lg font-semibold tabular-nums font-mono ${
-                    overUnder > 0
-                      ? 'text-red-600 dark:text-red-400'
-                      : overUnder < 0
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-slate-900 dark:text-slate-100'
-                  }`}>
-                    {overUnder > 0 ? '+' : ''}{overUnder.toLocaleString()}
+                  <p
+                    className={`text-lg font-semibold tabular-nums font-mono ${
+                      overUnder > 0
+                        ? "text-red-600 dark:text-red-400"
+                        : overUnder < 0
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-slate-900 dark:text-slate-100"
+                    }`}
+                  >
+                    {overUnder > 0 ? "+" : ""}
+                    {overUnder.toLocaleString()}
                   </p>
                   <p className="text-[10px] text-slate-400">
-                    {overUnder > 0 ? '+' : ''}{overUnderPct}%
+                    {overUnder > 0 ? "+" : ""}
+                    {overUnderPct}%
                   </p>
                 </div>
               </div>
@@ -159,14 +203,18 @@ export function ProjectDrawer({ project, isOpen, onClose, onEdit }: ProjectDrawe
                   <span className={`text-xs font-semibold ${acc.text}`}>
                     {acc.label}
                   </span>
-                  <span className={`text-xs font-bold tabular-nums ${acc.text}`}>
+                  <span
+                    className={`text-xs font-bold tabular-nums ${acc.text}`}
+                  >
                     {Math.round(project.accuracyRatio * 100)}% accuracy
                   </span>
                 </div>
                 <div className="h-1.5 rounded-full bg-white/60 dark:bg-slate-800/60 overflow-hidden">
                   <div
                     className={`h-full rounded-full ${acc.bar} transition-all duration-500`}
-                    style={{ width: `${Math.min(project.accuracyRatio * 100, 100)}%` }}
+                    style={{
+                      width: `${Math.min(project.accuracyRatio * 100, 100)}%`,
+                    }}
                   />
                 </div>
               </div>
@@ -175,7 +223,10 @@ export function ProjectDrawer({ project, isOpen, onClose, onEdit }: ProjectDrawe
 
           {/* Team */}
           <div>
-            <SectionLabel icon={Users} label={`Team · ${project.teamSize} members`} />
+            <SectionLabel
+              icon={Users}
+              label={`Team · ${project.teamSize} members`}
+            />
             <div className="flex flex-wrap gap-2">
               {Object.entries(project.roleMix).map(([role, count]) => (
                 <div
@@ -210,7 +261,10 @@ export function ProjectDrawer({ project, isOpen, onClose, onEdit }: ProjectDrawe
 
           {/* Features Built */}
           <div>
-            <SectionLabel icon={BookOpen} label={`Features Built · ${project.features.length}`} />
+            <SectionLabel
+              icon={BookOpen}
+              label={`Features Built · ${project.features.length}`}
+            />
             <div className="space-y-1.5">
               {project.features.map((feature, i) => (
                 <div
@@ -268,5 +322,5 @@ export function ProjectDrawer({ project, isOpen, onClose, onEdit }: ProjectDrawe
         </div>
       </div>
     </>
-  )
+  );
 }

@@ -256,39 +256,38 @@
       "actualHours": 1050,
       "accuracyRatio": 1.17,
       "keyLearning": "Algolia integration was straightforward — their React SDK is excellent. Admin dashboard scope crept significantly; should have been a separate phase.",
-      "relevantFeatures": ["Faceted Search & Filtering", "Admin Dashboard", "User Accounts"]
+      "relevantFeatures": [
+        "Faceted Search & Filtering",
+        "Admin Dashboard",
+        "User Accounts"
+      ]
     }
   ],
   "clarificationQuestions": [
     {
       "id": "q_01",
       "question": "Does 'mobile-responsive experience' mean responsive web only, or is a PWA with offline capabilities expected?",
-      "context": "PWA adds 80–120 hours for service workers, offline cart, and push notifications. Responsive web is covered in the base estimate.",
-      "impactLevel": "high"
+      "context": "PWA adds 80–120 hours for service workers, offline cart, and push notifications. Responsive web is covered in the base estimate."
     },
     {
       "id": "q_02",
       "question": "What level of CMS capability is expected — a basic content editor or a full page builder with drag-and-drop blocks?",
-      "context": "This is the single largest source of estimation uncertainty. A basic editor is ~100 hours; a full page builder is ~250+ hours.",
-      "impactLevel": "high"
+      "context": "This is the single largest source of estimation uncertainty. A basic editor is ~100 hours; a full page builder is ~250+ hours."
     },
     {
       "id": "q_03",
       "question": "Is multi-currency or multi-language support needed?",
-      "context": "Internationalization adds 200–300 hours across catalog, checkout, and content. The 45 physical stores suggest possible expansion needs.",
-      "impactLevel": "high"
+      "context": "Internationalization adds 200–300 hours across catalog, checkout, and content. The 45 physical stores suggest possible expansion needs."
     },
     {
       "id": "q_04",
       "question": "What are the expected peak traffic volumes (e.g., Black Friday)?",
-      "context": "Affects infrastructure sizing, caching strategy, and load testing requirements. Could add 40–80 hours for auto-scaling and stress testing.",
-      "impactLevel": "medium"
+      "context": "Affects infrastructure sizing, caching strategy, and load testing requirements. Could add 40–80 hours for auto-scaling and stress testing."
     },
     {
       "id": "q_05",
       "question": "Should the gift card system support physical gift cards (with barcode scanning at POS) or digital-only?",
-      "context": "Digital-only is included in the checkout estimate. Physical card integration with POS systems would add 60–100 hours.",
-      "impactLevel": "medium"
+      "context": "Digital-only is included in the checkout estimate. Physical card integration with POS systems would add 60–100 hours."
     }
   ]
 }

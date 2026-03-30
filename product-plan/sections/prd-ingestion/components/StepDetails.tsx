@@ -94,12 +94,6 @@ export function StepDetails({
           Continue
           <ArrowRight className="w-4 h-4" strokeWidth={2} />
         </button>
-        <button
-          onClick={onSaveAsDraft}
-          className="px-4 py-2.5 rounded-lg text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-        >
-          Save as Draft
-        </button>
       </div>
     </div>
   )

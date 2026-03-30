@@ -1,12 +1,15 @@
 # AI Estimation Engine Specification
 
 ## Overview
-The AI Estimation Engine generates a comprehensive first-pass estimate from the parsed PRD structure. It produces six types of output — feature breakdown with sizing, project summary, team composition recommendation, risk assessment, comparable projects, and clarification questions — displayed on a single scrollable page with sections that progressively reveal as the AI completes each part.
+
+The AI Estimation Engine generates a comprehensive first-pass estimate from the parsed PRD structure. When the user clicks "Proceed to Estimation" in PRD Ingestion, a dedicated processing screen runs the AI generation. Once complete, the estimate detail view displays six sections of output — feature breakdown with sizing, project summary, team composition recommendation, risk assessment, comparable projects, and clarification questions — on a single scrollable page with progressive data loading.
 
 ## User Flows
-- After the user confirms the parsed PRD structure in the PRD Ingestion step, the AI estimation begins automatically
-- Sections appear progressively as the AI generates them — features first, then summary, team, risks, comparables, and questions
-- User can start reading and scrolling through completed sections while the AI continues generating remaining sections
+
+- After the user confirms the parsed PRD structure in PRD Ingestion and clicks "Proceed to Estimation", a dedicated processing screen appears with animated status messages while the AI generates the estimate (same style as PRD parsing)
+- Processing messages progress through stages: "Generating feature estimates...", "Recommending team composition...", "Assessing risks...", "Finding comparable projects...", "Surfacing clarification questions...", "Calculating project summary..."
+- Once AI generation completes, the estimate status transitions from draft to ai_generated and the user is navigated to the estimate detail view
+- The detail view loads the already-generated data with progressive section reveals (skeleton shimmer → fade in as data loads)
 - The project summary section at the top shows total hour range (low/likely/high), overall complexity, suggested duration, and effort distribution
 - The feature breakdown displays as a compact table with columns: Feature Name, Complexity, Hours (L/M/H), Confidence
 - Each feature row can be clicked to expand and show full description, assumptions, and dependencies
@@ -18,8 +21,10 @@ The AI Estimation Engine generates a comprehensive first-pass estimate from the 
 - Secondary action: "Save & Close" returns to the estimates list without starting review
 
 ## UI Requirements
-- Single scrollable page with the project name, client name, and estimate status in a sticky header
-- Progressive loading: each section shows a skeleton/shimmer state until its content is ready, then fades in
+
+- Dedicated processing screen: full-screen view with animated status messages, matching the PRD Ingestion processing screen style
+- Single scrollable detail page with the project name, client name, and estimate status in a sticky header
+- Progressive data loading: each section shows a skeleton/shimmer state until its content is ready, then fades in
 - Project summary as a prominent card at the top with key metrics displayed in a grid (total hours, duration, complexity, effort split)
 - Feature table: compact rows with name, complexity badge, three-point hour estimate (L/M/H) in monospace, and confidence indicator
 - Feature rows are expandable on click to reveal description, assumptions, and dependency list
@@ -34,4 +39,5 @@ The AI Estimation Engine generates a comprehensive first-pass estimate from the 
 - Responsive: tables collapse to stacked cards on mobile
 
 ## Configuration
+
 - shell: true

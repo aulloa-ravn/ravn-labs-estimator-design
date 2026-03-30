@@ -1,0 +1,326 @@
+{
+  "_meta": {
+    "models": {
+      "Estimate": "A project estimation with status, hour ranges, confidence, and assignment info. Displayed as a row in the estimate list table.",
+      "EstimateStats": "Aggregate metrics shown in the summary bar at the top of the list: total count, counts by status, and average accuracy."
+    },
+    "relationships": [
+      "EstimateStats is computed from the collection of all Estimates",
+      "Each Estimate references a creator (User) and optionally a reviewer (User)",
+      "Estimate status determines which section the user navigates to on click"
+    ]
+  },
+  "stats": {
+    "totalEstimates": 12,
+    "byStatus": {
+      "draft": 2,
+      "ai_generated": 1,
+      "in_review": 3,
+      "finalized": 4,
+      "archived": 2
+    },
+    "averageAccuracy": 0.87
+  },
+  "estimates": [
+    {
+      "id": "est-001",
+      "title": "HealthTrack Patient Portal",
+      "clientName": "MedVista Health",
+      "projectType": "web_app",
+      "status": "finalized",
+      "totalHoursLow": 480,
+      "totalHoursLikely": 640,
+      "totalHoursHigh": 880,
+      "overallConfidence": "high",
+      "featureCount": 12,
+      "riskCount": 5,
+      "createdBy": {
+        "id": "usr-001",
+        "name": "Carlos Mendez",
+        "role": "partner"
+      },
+      "reviewer": {
+        "id": "usr-002",
+        "name": "Sarah Chen",
+        "role": "senior_engineer"
+      },
+      "createdAt": "2026-02-18T14:30:00Z",
+      "updatedAt": "2026-02-22T09:15:00Z",
+      "reviewedAt": "2026-02-21T16:45:00Z"
+    },
+    {
+      "id": "est-002",
+      "title": "Unified Analytics Dashboard",
+      "clientName": "DataPulse Inc.",
+      "projectType": "web_app",
+      "status": "in_review",
+      "totalHoursLow": 320,
+      "totalHoursLikely": 440,
+      "totalHoursHigh": 600,
+      "overallConfidence": "medium",
+      "featureCount": 8,
+      "riskCount": 4,
+      "createdBy": {
+        "id": "usr-003",
+        "name": "Jordan Park",
+        "role": "senior_engineer"
+      },
+      "reviewer": {
+        "id": "usr-003",
+        "name": "Jordan Park",
+        "role": "senior_engineer"
+      },
+      "createdAt": "2026-03-10T10:00:00Z",
+      "updatedAt": "2026-03-14T11:30:00Z",
+      "reviewedAt": null
+    },
+    {
+      "id": "est-003",
+      "title": "E-Commerce Platform Rebuild",
+      "clientName": "ThreadLine Apparel",
+      "projectType": "web_app",
+      "status": "finalized",
+      "totalHoursLow": 720,
+      "totalHoursLikely": 960,
+      "totalHoursHigh": 1280,
+      "overallConfidence": "medium",
+      "featureCount": 18,
+      "riskCount": 7,
+      "createdBy": {
+        "id": "usr-001",
+        "name": "Carlos Mendez",
+        "role": "partner"
+      },
+      "reviewer": {
+        "id": "usr-004",
+        "name": "Alex Rivera",
+        "role": "senior_engineer"
+      },
+      "createdAt": "2026-01-15T09:00:00Z",
+      "updatedAt": "2026-01-28T14:20:00Z",
+      "reviewedAt": "2026-01-27T17:00:00Z"
+    },
+    {
+      "id": "est-004",
+      "title": "Internal Slack Bot for HR",
+      "clientName": null,
+      "projectType": "integration",
+      "status": "finalized",
+      "totalHoursLow": 60,
+      "totalHoursLikely": 80,
+      "totalHoursHigh": 120,
+      "overallConfidence": "high",
+      "featureCount": 4,
+      "riskCount": 2,
+      "createdBy": {
+        "id": "usr-002",
+        "name": "Sarah Chen",
+        "role": "senior_engineer"
+      },
+      "reviewer": {
+        "id": "usr-002",
+        "name": "Sarah Chen",
+        "role": "senior_engineer"
+      },
+      "createdAt": "2026-02-05T11:15:00Z",
+      "updatedAt": "2026-02-07T10:00:00Z",
+      "reviewedAt": "2026-02-06T15:30:00Z"
+    },
+    {
+      "id": "est-005",
+      "title": "Multi-Tenant SaaS Migration",
+      "clientName": "Orbitix Solutions",
+      "projectType": "web_app",
+      "status": "in_review",
+      "totalHoursLow": 560,
+      "totalHoursLikely": 780,
+      "totalHoursHigh": 1040,
+      "overallConfidence": "low",
+      "featureCount": 14,
+      "riskCount": 9,
+      "createdBy": {
+        "id": "usr-001",
+        "name": "Carlos Mendez",
+        "role": "partner"
+      },
+      "reviewer": {
+        "id": "usr-003",
+        "name": "Jordan Park",
+        "role": "senior_engineer"
+      },
+      "createdAt": "2026-03-08T08:45:00Z",
+      "updatedAt": "2026-03-18T13:00:00Z",
+      "reviewedAt": null
+    },
+    {
+      "id": "est-006",
+      "title": "Real-Time Collaboration Layer",
+      "clientName": "NovaDocs",
+      "projectType": "web_app",
+      "status": "ai_generated",
+      "totalHoursLow": 400,
+      "totalHoursLikely": 560,
+      "totalHoursHigh": 800,
+      "overallConfidence": null,
+      "featureCount": 10,
+      "riskCount": 6,
+      "createdBy": {
+        "id": "usr-004",
+        "name": "Alex Rivera",
+        "role": "senior_engineer"
+      },
+      "reviewer": null,
+      "createdAt": "2026-03-20T16:00:00Z",
+      "updatedAt": "2026-03-20T16:05:00Z",
+      "reviewedAt": null
+    },
+    {
+      "id": "est-007",
+      "title": "Fleet Management Mobile App",
+      "clientName": "QuickHaul Logistics",
+      "projectType": "mobile_app",
+      "status": "draft",
+      "totalHoursLow": null,
+      "totalHoursLikely": null,
+      "totalHoursHigh": null,
+      "overallConfidence": null,
+      "featureCount": 0,
+      "riskCount": 0,
+      "createdBy": {
+        "id": "usr-001",
+        "name": "Carlos Mendez",
+        "role": "partner"
+      },
+      "reviewer": null,
+      "createdAt": "2026-03-22T09:30:00Z",
+      "updatedAt": "2026-03-22T09:30:00Z",
+      "reviewedAt": null
+    },
+    {
+      "id": "est-008",
+      "title": "Payment Gateway Integration",
+      "clientName": "FinBridge Corp",
+      "projectType": "api",
+      "status": "in_review",
+      "totalHoursLow": 160,
+      "totalHoursLikely": 220,
+      "totalHoursHigh": 320,
+      "overallConfidence": "medium",
+      "featureCount": 6,
+      "riskCount": 4,
+      "createdBy": {
+        "id": "usr-003",
+        "name": "Jordan Park",
+        "role": "senior_engineer"
+      },
+      "reviewer": {
+        "id": "usr-002",
+        "name": "Sarah Chen",
+        "role": "senior_engineer"
+      },
+      "createdAt": "2026-03-12T14:00:00Z",
+      "updatedAt": "2026-03-17T10:45:00Z",
+      "reviewedAt": null
+    },
+    {
+      "id": "est-009",
+      "title": "Legacy CRM Modernization",
+      "clientName": "Greenfield Properties",
+      "projectType": "web_app",
+      "status": "archived",
+      "totalHoursLow": 800,
+      "totalHoursLikely": 1100,
+      "totalHoursHigh": 1500,
+      "overallConfidence": "low",
+      "featureCount": 22,
+      "riskCount": 11,
+      "createdBy": {
+        "id": "usr-001",
+        "name": "Carlos Mendez",
+        "role": "partner"
+      },
+      "reviewer": {
+        "id": "usr-004",
+        "name": "Alex Rivera",
+        "role": "senior_engineer"
+      },
+      "createdAt": "2025-11-02T10:00:00Z",
+      "updatedAt": "2025-12-15T09:00:00Z",
+      "reviewedAt": "2025-11-20T14:30:00Z"
+    },
+    {
+      "id": "est-010",
+      "title": "Supplier Onboarding Portal",
+      "clientName": "Meridian Manufacturing",
+      "projectType": "web_app",
+      "status": "finalized",
+      "totalHoursLow": 240,
+      "totalHoursLikely": 340,
+      "totalHoursHigh": 480,
+      "overallConfidence": "high",
+      "featureCount": 9,
+      "riskCount": 3,
+      "createdBy": {
+        "id": "usr-002",
+        "name": "Sarah Chen",
+        "role": "senior_engineer"
+      },
+      "reviewer": {
+        "id": "usr-003",
+        "name": "Jordan Park",
+        "role": "senior_engineer"
+      },
+      "createdAt": "2026-02-25T13:00:00Z",
+      "updatedAt": "2026-03-05T11:00:00Z",
+      "reviewedAt": "2026-03-04T16:15:00Z"
+    },
+    {
+      "id": "est-011",
+      "title": "IoT Sensor Dashboard",
+      "clientName": "AgroSense",
+      "projectType": "data_pipeline",
+      "status": "archived",
+      "totalHoursLow": 200,
+      "totalHoursLikely": 280,
+      "totalHoursHigh": 400,
+      "overallConfidence": "medium",
+      "featureCount": 7,
+      "riskCount": 5,
+      "createdBy": {
+        "id": "usr-004",
+        "name": "Alex Rivera",
+        "role": "senior_engineer"
+      },
+      "reviewer": {
+        "id": "usr-002",
+        "name": "Sarah Chen",
+        "role": "senior_engineer"
+      },
+      "createdAt": "2025-10-10T08:00:00Z",
+      "updatedAt": "2025-11-01T12:00:00Z",
+      "reviewedAt": "2025-10-25T15:00:00Z"
+    },
+    {
+      "id": "est-012",
+      "title": "Compliance Audit Tool",
+      "clientName": "SecureStack",
+      "projectType": null,
+      "status": "draft",
+      "totalHoursLow": null,
+      "totalHoursLikely": null,
+      "totalHoursHigh": null,
+      "overallConfidence": null,
+      "featureCount": 0,
+      "riskCount": 0,
+      "createdBy": {
+        "id": "usr-003",
+        "name": "Jordan Park",
+        "role": "senior_engineer"
+      },
+      "reviewer": null,
+      "createdAt": "2026-03-23T11:00:00Z",
+      "updatedAt": "2026-03-23T11:00:00Z",
+      "reviewedAt": null
+    }
+  ]
+}

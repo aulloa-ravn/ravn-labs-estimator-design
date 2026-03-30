@@ -1,7 +1,7 @@
-# Milestone 8: Calibration Dashboard
+# Milestone 9: Calibration Dashboard
 
 > **Provide alongside:** `product-overview.md`
-> **Prerequisites:** Milestones 1–7 complete
+> **Prerequisites:** Milestones 1-8 complete
 
 ---
 

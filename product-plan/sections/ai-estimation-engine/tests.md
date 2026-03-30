@@ -4,15 +4,41 @@ These test specs are **framework-agnostic**. Adapt them to your testing setup.
 
 ## Overview
 
-The AI Estimation Engine generates a first-pass estimate with progressive section loading. Key areas: project summary, feature breakdown with expandable rows, team recommendation, risk assessment, comparable projects, and clarification questions.
+The AI Estimation Engine has two phases: a dedicated processing screen during generation, and a detail view with progressive section loading. Key areas: processing animation, project summary, feature breakdown with expandable rows, team recommendation, risk assessment, comparable projects, and clarification questions (with no impact level — just question + context).
 
 ---
 
 ## User Flow Tests
 
-### Flow 1: Progressive Section Loading
+### Flow 1: Processing Screen
 
-**Scenario:** AI generates estimate sections progressively
+**Scenario:** AI estimate generation begins after PRD confirmation
+
+**Setup:**
+- User has confirmed parsed PRD and clicked "Proceed to Estimation"
+
+**Steps:**
+1. Dedicated processing screen appears with "Generating estimate" heading
+2. Animated status messages progress through stages:
+   - "Generating feature estimates..."
+   - "Recommending team composition..."
+   - "Assessing risks..."
+   - "Finding comparable projects..."
+   - "Surfacing clarification questions..."
+   - "Calculating project summary..."
+3. Progress bar fills as steps complete
+4. Processing completes, user is navigated to detail view
+
+**Expected Results:**
+- [ ] Processing screen displays full-screen with centered content
+- [ ] Animated Sparkles icon with pulse effect
+- [ ] Progress bar updates progressively
+- [ ] Step indicators show completed (filled), current (pulsing), and pending (dim)
+- [ ] Each status message displays for ~1.8 seconds before advancing
+
+### Flow 2: Progressive Section Loading on Detail View
+
+**Scenario:** Detail view loads with progressive section reveals
 
 **Setup:**
 - Estimate exists with status "ai_generated"
@@ -21,9 +47,8 @@ The AI Estimation Engine generates a first-pass estimate with progressive sectio
 
 **Steps:**
 1. Page loads with all sections in shimmer/loading state
-2. Project summary section completes first — shimmer replaced with data
-3. Features section completes next
-4. Remaining sections complete progressively
+2. Sections complete progressively — shimmer replaced with data
+3. All 6 sections eventually render with data
 
 **Expected Results:**
 - [ ] Each section shows shimmer loading placeholder initially
@@ -31,7 +56,7 @@ The AI Estimation Engine generates a first-pass estimate with progressive sectio
 - [ ] User can scroll and read completed sections while others load
 - [ ] All 6 sections eventually render with data
 
-### Flow 2: Expand Feature Details
+### Flow 3: Expand Feature Details
 
 **Scenario:** User clicks a feature row to see details
 
@@ -45,9 +70,9 @@ The AI Estimation Engine generates a first-pass estimate with progressive sectio
 - [ ] Feature row expands on click
 - [ ] Expanded view shows description, assumptions text, and dependency list
 - [ ] Row collapses on second click
-- [ ] Only one row expanded at a time (or multiple — match UI behavior)
+- [ ] Only one row expanded at a time
 
-### Flow 3: Start Human Review
+### Flow 4: Start Human Review
 
 **Steps:**
 1. All sections have loaded (isGenerating = false)
@@ -55,9 +80,19 @@ The AI Estimation Engine generates a first-pass estimate with progressive sectio
 3. onStartReview callback fires
 
 **Expected Results:**
-- [ ] "Start Review" button is visible in the action bar
-- [ ] Button triggers onStartReview callback
+- [ ] "Start Review" button is visible in the bottom action bar
+- [ ] Button is disabled while isGenerating is true
+- [ ] Button triggers onStartReview callback when clicked
 - [ ] "Save & Close" button also visible as secondary action
+
+### Flow 5: Save and Close
+
+**Steps:**
+1. User clicks "Save & Close" button
+
+**Expected Results:**
+- [ ] onSaveAndClose callback fires
+- [ ] Button is always available (not disabled during generation)
 
 ---
 
@@ -68,13 +103,20 @@ The AI Estimation Engine generates a first-pass estimate with progressive sectio
 **Setup:** comparableProjects is an empty array `[]`
 
 **Expected Results:**
-- [ ] Comparable projects section shows empty state message
-- [ ] Message encourages adding historical projects
-- [ ] Section does not show shimmer if it's in completedSections
+- [ ] Comparable projects section shows empty state with archive icon
+- [ ] Message: "No comparable projects found"
+- [ ] Sub-message encourages adding historical projects
 
 ---
 
 ## Component Interaction Tests
+
+### EstimationProcessingView
+- [ ] Shows animated Sparkles icon with pulse effect
+- [ ] Displays "Generating estimate" heading
+- [ ] Current processing message updates progressively
+- [ ] Progress bar fills as steps complete
+- [ ] Step indicators transition correctly through states
 
 ### ProjectSummaryCard
 - [ ] Displays totalHoursLow, totalHoursLikely, totalHoursHigh
@@ -85,20 +127,28 @@ The AI Estimation Engine generates a first-pass estimate with progressive sectio
 ### FeatureTable
 - [ ] Renders all features as compact rows
 - [ ] Complexity badges: Simple=green, Moderate=amber, Complex=orange, Very Complex=red
-- [ ] Hours displayed in monospace font as L/M/H
-- [ ] Confidence indicator: High=filled, Medium=half, Low=empty
-- [ ] Category shown for each feature
+- [ ] Hours displayed in monospace font as L / M / H
+- [ ] Confidence indicator: High=filled circle, Medium=half circle, Low=empty circle
+- [ ] Category tag shown for each feature
+- [ ] Totals row at the bottom shows sum of all features
 
 ### RiskTable
 - [ ] Renders risk rows with category tag, description
-- [ ] Likelihood and impact badges displayed
-- [ ] Mitigation text visible
+- [ ] Likelihood and impact indicators with colored dots
+- [ ] Mitigation text visible with shield icon
+- [ ] Summary footer shows count of high-impact risks
 
 ### TeamRecommendationCard
-- [ ] Shows team size number
-- [ ] Displays role mix breakdown
-- [ ] Shows seniority notes and specialist needs
-- [ ] Reasoning text visible
+- [ ] Shows team size number prominently
+- [ ] Displays role mix as colored bar with legend
+- [ ] Shows seniority notes and specialist needs in cards
+- [ ] Reasoning text visible in italic
+
+### ClarificationQuestionsSection
+- [ ] Renders as a numbered list
+- [ ] Each question shows question text prominently
+- [ ] Each question shows context text (no impact level)
+- [ ] Context prefixed with MessageCircleQuestion icon
 
 ---
 
@@ -109,6 +159,7 @@ The AI Estimation Engine generates a first-pass estimate with progressive sectio
 - [ ] Very long feature names truncate in the compact view
 - [ ] All sections empty (just generated) still shows valid layout
 - [ ] Rapid clicking on feature rows doesn't break expand/collapse
+- [ ] Processing screen handles completion callback correctly
 
 ---
 
@@ -134,26 +185,18 @@ const mockEstimate = {
   createdAt: "2025-01-15T10:00:00Z",
 };
 
-const mockProjectSummary = {
-  totalHoursLow: 480,
-  totalHoursLikely: 680,
-  totalHoursHigh: 920,
-  overallComplexity: "complex" as const,
-  suggestedDuration: "12-16 weeks",
-  effortDistribution: { frontend: 35, backend: 40, infrastructure: 10, testing: 15 },
-};
+const mockProcessingSteps = [
+  { step: 1, message: "Generating feature estimates...", progress: 15 },
+  { step: 2, message: "Recommending team composition...", progress: 30 },
+  { step: 3, message: "Assessing risks...", progress: 50 },
+  { step: 4, message: "Finding comparable projects...", progress: 65 },
+  { step: 5, message: "Surfacing clarification questions...", progress: 80 },
+  { step: 6, message: "Calculating project summary...", progress: 100 },
+];
 
-const mockFeature = {
-  id: "f1",
-  name: "User Authentication",
-  description: "OAuth 2.0 authentication with social login support",
-  category: "core" as const,
-  complexity: "moderate" as const,
-  hoursLow: 40,
-  hoursLikely: 60,
-  hoursHigh: 80,
-  confidence: "high" as const,
-  assumptions: "Using existing OAuth provider, no custom auth server",
-  dependencies: ["f2"],
+const mockClarificationQuestion = {
+  id: "q1",
+  question: "What third-party payment processor should be integrated?",
+  context: "The payment processor choice affects complexity estimates for the checkout flow. Stripe integration is straightforward, while custom bank integrations could double the effort.",
 };
 ```

@@ -18,8 +18,6 @@ export function PrdIngestion({
   onEditFeature,
   onAddFeature,
   onRemoveFeature,
-  onAddAmbiguity,
-  onRemoveAmbiguity,
   onProceedToEstimation,
   onSaveAsDraft,
   onStepChange,
@@ -61,8 +59,6 @@ export function PrdIngestion({
             onEditFeature={onEditFeature}
             onAddFeature={onAddFeature}
             onRemoveFeature={onRemoveFeature}
-            onAddAmbiguity={onAddAmbiguity}
-            onRemoveAmbiguity={onRemoveAmbiguity}
             onProceedToEstimation={onProceedToEstimation}
             onBack={() => onStepChange?.('prd-input')}
             onSaveAsDraft={onSaveAsDraft}
@@ -96,7 +92,6 @@ export function PrdIngestion({
                 onSubmitDetails?.(details)
                 onStepChange?.('prd-input')
               }}
-              onSaveAsDraft={onSaveAsDraft}
             />
           )}
 
@@ -105,7 +100,6 @@ export function PrdIngestion({
               onPasteText={onPasteText}
               onUploadFile={onUploadFile}
               onBack={() => onStepChange?.('details')}
-              onSaveAsDraft={onSaveAsDraft}
             />
           )}
         </div>

@@ -35,6 +35,69 @@ export interface Branding {
 }
 
 // -----------------------------------------------------------------------------
+// From: sections/estimate-list
+// -----------------------------------------------------------------------------
+
+export type ListEstimateStatus =
+  | "draft"
+  | "ai_generated"
+  | "in_review"
+  | "finalized"
+  | "archived"
+
+export type ConfidenceLevel = "high" | "medium" | "low"
+
+/** Project type/category — shared by estimate-list and historical-project-database */
+export type ProjectType =
+  | "web_app"
+  | "mobile_app"
+  | "api"
+  | "data_pipeline"
+  | "integration"
+  | "other"
+
+export type UserRole = "partner" | "senior_engineer" | "engineer" | "viewer"
+
+export interface UserSummary {
+  id: string
+  name: string
+  role: UserRole
+}
+
+export interface ListEstimate {
+  id: string
+  title: string
+  clientName: string | null
+  projectType: ProjectType | null
+  status: ListEstimateStatus
+  totalHoursLow: number | null
+  totalHoursLikely: number | null
+  totalHoursHigh: number | null
+  overallConfidence: ConfidenceLevel | null
+  featureCount: number
+  riskCount: number
+  createdBy: UserSummary
+  reviewer: UserSummary | null
+  createdAt: string
+  updatedAt: string
+  reviewedAt: string | null
+}
+
+export interface EstimateStatusCounts {
+  draft: number
+  ai_generated: number
+  in_review: number
+  finalized: number
+  archived: number
+}
+
+export interface EstimateStats {
+  totalEstimates: number
+  byStatus: EstimateStatusCounts
+  averageAccuracy: number
+}
+
+// -----------------------------------------------------------------------------
 // From: sections/prd-ingestion
 // -----------------------------------------------------------------------------
 
@@ -122,9 +185,6 @@ export type FeatureCategory = 'core' | 'supporting' | 'infrastructure'
 /** Estimate status at this stage */
 export type EstimateStatus = 'ai_generated' | 'in_review'
 
-/** Impact level for clarification questions */
-export type ImpactLevel = 'high' | 'medium' | 'low'
-
 export interface Estimate {
   id: string
   title: string
@@ -197,7 +257,6 @@ export interface ClarificationQuestion {
   id: string
   question: string
   context: string
-  impactLevel: ImpactLevel
 }
 
 // -----------------------------------------------------------------------------
@@ -385,7 +444,7 @@ export type SortColumn =
   | 'estimatedHours'
   | 'actualHours'
   | 'accuracyRatio'
-  | 'completedAt'
+  | 'endDate'
 
 /** A feature that was built as part of a historical project */
 export interface ProjectFeature {
@@ -409,8 +468,8 @@ export interface ProjectFilters {
   search: string
   tags: string[]
   techStack: string[]
-  dateRange: { start: string; end: string } | null
   accuracyRange: { min: number; max: number } | null
+  hoursRange: { min: number; max: number } | null
 }
 
 /** A past Ravn project record */
@@ -418,6 +477,7 @@ export interface HistoricalProject {
   id: string
   name: string
   clientName: string
+  projectType: ProjectType
   description: string
   techStack: string[]
   estimatedHours: number
@@ -429,7 +489,8 @@ export interface HistoricalProject {
   challenges: string
   lessonsLearned: string
   tags: string[]
-  completedAt: string
+  startDate: string
+  endDate: string | null
   createdAt: string
 }
 
